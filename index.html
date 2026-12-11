@@ -54,8 +54,8 @@ html.chart-screen-open,body.chart-screen-open{overflow:hidden;overscroll-behavio
  #chartShell.chart-expanded #charts{position:absolute;left:50%;top:50%;width:100vh;height:100vw;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;padding:max(5px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top)) max(5px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom))}
 }
 
-:root{--ratio:#a83f6e}
-html[data-theme=dark]{--ratio:#f297c1}
+:root{--gap:#a83f6e;--spy-linear:#147f83}
+html[data-theme=dark]{--gap:#f297c1;--spy-linear:#64d4d1}
 .series-selector{display:flex;align-items:stretch;gap:5px;min-width:0;flex:0 0 100%;width:100%;padding:2px 0}
 .series-selector button{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;flex:1 1 auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:13px;line-height:1.2;font-weight:650;white-space:nowrap;padding:8px 9px;transition:opacity .15s,background .15s}
 .series-selector button i{width:14px;height:3px;border-radius:2px;flex:none;background:var(--series-color)}
@@ -65,7 +65,7 @@ html[data-theme=dark]{--ratio:#f297c1}
 .series-selector button:hover{opacity:1}
 .compare-options{grid-template-columns:1fr}
 .compare-options .toggle-row{max-width:100%}
-.ratio-readout{font-weight:700;color:var(--ratio);white-space:nowrap}
+.gap-readout{font-weight:700;color:var(--gap);white-space:nowrap}.price-linear-readout{font-weight:700;color:var(--spy-linear);white-space:nowrap}
 #chartShell.chart-expanded .chart-toolbar #chartSeries{order:1;flex:1 1 auto;width:auto;min-width:0;max-width:none;padding:0;gap:3px}
 #chartShell.chart-expanded .series-selector button{font-size:10px;padding:5px 4px;gap:3px;border-radius:6px}
 #chartShell.chart-expanded .series-selector button i{width:8px}
@@ -75,6 +75,14 @@ html[data-theme=dark]{--ratio:#f297c1}
 @media(max-width:540px){.chart-toolbar #chartSeries{min-width:0;flex-basis:100%;width:100%;gap:4px}.series-selector button{font-size:11px;padding:8px 4px;gap:3px}.series-selector button i{width:9px}}
 
 .ranking-mode{margin:10px 0 4px}.rank-reference{font-size:10px;color:var(--muted);line-height:1.35;margin-top:3px;font-weight:400;white-space:normal}.rank-reference span{white-space:nowrap}.rank-count{font-size:10px;color:var(--muted);line-height:1.2;text-align:right;margin-top:2px;white-space:nowrap}.rank-table .rank-ref-cell{vertical-align:middle}.rank-table .rank-ref-cell .caption{font-size:10px}@media(max-width:540px){.rank-table .rank-ref-cell{width:32%}.rank-count{font-size:9px}.rank-reference{font-size:9px}.rank-reference span{display:inline-block}.ranking-mode{margin-top:8px}}
+
+/* Five independent legend choices; allow wrapping on smaller portrait screens. */
+.series-selector{flex-wrap:wrap}
+.series-selector button{flex:1 1 auto}
+@media(max-width:540px){.series-selector button{flex:1 1 calc(30% - 5px);font-size:11px}}
+#chartShell.chart-expanded .series-selector{flex-wrap:nowrap}
+#chartShell.chart-expanded .series-selector button{flex:1 1 auto;font-size:10px;padding:5px 3px}
+@media(max-width:620px) and (orientation:landscape){#chartShell.chart-expanded .series-selector button i{display:none}#chartShell.chart-expanded .chart-toolbar{gap:3px}#chartShell.chart-expanded .seg button{padding:4px 3px}}
 </style>
 </head>
 <body>
@@ -89,9 +97,9 @@ html[data-theme=dark]{--ratio:#f297c1}
 <div class="sliderwrap"><input type="range" id="slider" step="1" aria-label="選擇歷史月份"><div class="ends"><span id="sliderStart"></span><span id="sliderEnd"></span></div></div>
 <div class="metrics" id="metrics" aria-live="polite"></div><div class="spreadrow"><span>所選月份 · 自由現金流倍數減市盈率</span><strong id="spread"></strong></div>
 </section>
-<div id="chartShell"><section id="charts" class="section"><div class="chart-toolbar"><div class="chart-heading"><h2 class="section-title">歷史估值走勢</h2><button type="button" id="chartFullscreen" class="iconbtn fullscreen-btn" aria-pressed="false" aria-label="橫向全屏顯示圖表"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg><span id="chartFullscreenLabel">橫向全屏</span></button></div><div id="chartSeries" class="series-selector" role="group" aria-label="選擇顯示曲線"><button type="button" data-series="pe" style="--series-color:var(--blue)" aria-pressed="true"><i></i>P/E</button><button type="button" data-series="fcf" style="--series-color:var(--orange)" aria-pressed="true"><i></i>P/FCF</button><button type="button" data-series="spy" style="--series-color:var(--spy)" aria-pressed="true" title="SPY 股價，右側對數美元刻度"><i></i>SPY</button><button type="button" data-series="ratio" style="--series-color:var(--ratio)" aria-pressed="true" title="相對估值差距＝(P/FCF÷P/E−1)×100%"><i></i>P/FCF÷P/E−1</button></div><div class="chart-period-row"><div class="seg" id="chartPeriod" role="group" aria-label="圖表比較期間"><button type="button" data-n="36">近3年</button><button type="button" data-n="60">近5年</button><button type="button" data-n="120">近10年</button><button type="button" data-n="all">全部</button></div></div></div>
+<div id="chartShell"><section id="charts" class="section"><div class="chart-toolbar"><div class="chart-heading"><h2 class="section-title">歷史估值走勢</h2><button type="button" id="chartFullscreen" class="iconbtn fullscreen-btn" aria-pressed="false" aria-label="橫向全屏顯示圖表"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg><span id="chartFullscreenLabel">橫向全屏</span></button></div><div id="chartSeries" class="series-selector" role="group" aria-label="選擇顯示曲線"><button type="button" data-series="pe" style="--series-color:var(--blue)" aria-pressed="true"><i></i>P/E</button><button type="button" data-series="fcf" style="--series-color:var(--orange)" aria-pressed="true"><i></i>P/FCF</button><button type="button" data-series="spy" style="--series-color:var(--spy)" aria-pressed="true" title="SPY 股價，對數美元刻度"><i></i>SPY 對數</button><button type="button" data-series="spyLinear" style="--series-color:var(--spy-linear)" aria-pressed="false" title="SPY 股價，標準線性美元刻度"><i></i>SPY 線性</button><button type="button" data-series="gap" style="--series-color:var(--gap)" aria-pressed="true" title="絕對估值差距＝P/FCF−P/E（倍）"><i></i>P/FCF−P/E</button></div><div class="chart-period-row"><div class="seg" id="chartPeriod" role="group" aria-label="圖表比較期間"><button type="button" data-n="36">近3年</button><button type="button" data-n="60">近5年</button><button type="button" data-n="120">近10年</button><button type="button" data-n="all">全部</button></div></div></div>
 <div class="compare-options"><label class="toggle-row"><span>截至所選月份計算百分位<small id="basisLabel"></small></span><input type="checkbox" id="rollingToggle" role="switch" checked></label></div><div class="chart-grid" id="chartGrid"></div>
-<div class="legend-axes">操作提示：拖動上方月份滑桿，或直接按住圖中曲線區域左右滑動，圖表上方的月份、估值及百分位將同步更新，圖內不顯示浮動提示。開啟分位隨選月更新時，30／50／70 百分位按截至選月的歷史樣本重算；關閉則採完整顯示期間。SPY 使用右側美元對數軸，股價不含股息再投資。點按四個彩色圖例可獨立顯示或隱藏曲線；相對估值差距＝(P/FCF÷P/E−1)×100%，圖中正中央為該線的 0%，正值向上、負值向下，不使用額外縱軸刻度。比值曲線依所選年期自動對稱放大，切換年期時縮放比例可能不同，以實際比值為準。</div>
+<div class="legend-axes">操作提示：拖動上方月份滑桿，或直接按住圖中曲線區域左右滑動，圖表上方的月份、估值及百分位將同步更新，圖內不顯示浮動提示。開啟分位隨選月更新時，30／50／70 百分位按截至選月的歷史樣本重算；關閉則採完整顯示期間。SPY 對數與線性版本使用相同未調整美元收盤價，不含股息再投資。點按五個彩色圖例可獨立顯示或隱藏曲線；兩個 SPY 版本同時開啟時各使用右側同色刻度。絕對估值差距＝P/FCF−P/E（倍），圖中正中央為差距的 0x，正值向上、負值向下，不增設差距縱軸刻度。差距曲線依所選年期自動對稱縮放，切換年期時縮放比例可能不同，以實際倍數為準。</div>
 </section></div>
 <div class="after-grid"><section id="rankings" class="panel section"><div class="row"><h2 class="section-title">不同年期的所選月份估值排名</h2><span class="caption" id="rankDate"></span></div><label class="toggle-row ranking-mode"><span>截至所選月份計算百分位<small id="rankModeLabel"></small></span><input type="checkbox" id="rankRollingToggle" role="switch" checked aria-label="截至所選月份計算百分位"></label><div id="rankingTable"></div><p class="source-note" id="rankingBasis"></p></section>
 <section class="panel"><h2 class="section-title">百分位如何閱讀</h2><table class="rank-table"><thead><tr><th>歷史百分位</th><th>相對估值區域</th></tr></thead><tbody><tr><td class="low">0–30%</td><td>歷史偏低</td></tr><tr><td class="middle">30–70%</td><td>歷史中間</td></tr><tr><td class="high">70–100%</td><td>歷史偏高</td></tr></tbody></table><p class="source-note">百分位 20% 代表所選估值高於或等於該期間約 20% 的月度樣本；並不代表價格一定低於內在價值。</p><div class="row"><button type="button" class="btn primary" id="export">匯出所選區間 CSV</button><span class="caption" id="exportCount"></span></div></section></div>
@@ -104,11 +112,11 @@ const DATA=[{"date":"1998-01","pe":18.52808,"fcf":27.27769,"quality":"backcast",
 const META=[{key:'pe',name:'市盈率 P/E',short:'P/E',color:'var(--blue)'},{key:'fcf',name:'自由現金流倍數 P/FCF',short:'P/FCF',color:'var(--orange)'}];
 const LABELS={backcast:'低可信度假設回推',interpolated:'財務分母插值估算',annual:'年度財務基準（P/FCF 推算）',monthly:'月度財務基準（P/FCF 推算）',partial:'12 月初財務快照（非月底）'};
 const BOTTOMS={'2002-09':'科網泡沫','2009-02':'金融危機','2018-12':'加息調整','2020-03':'疫情衝擊','2022-09':'通脹加息'};
-const state={n:DATA.length,i:DATA.length-1,visible:{pe:true,fcf:true,spy:true,ratio:true},rolling:true};
-const ratioValue=d=>100*(d.fcf/d.pe-1);
-const ratioText=v=>(v>0?'+':'')+f(v)+'%';
-// Fit the visible time window symmetrically around zero, with modest headroom. Do not normalize or modify ratio values.
-function ratioExtentFor(rr=rows()){const peak=rr.reduce((m,d)=>Math.max(m,Math.abs(ratioValue(d))),0);return Math.max(5,Math.ceil(peak*1.06/5)*5);}
+const state={n:DATA.length,i:DATA.length-1,visible:{pe:true,fcf:true,spy:true,spyLinear:false,gap:true},rolling:true};
+const gapValue=d=>d.fcf-d.pe;
+const gapText=v=>(v>0?'+':'')+f(v)+'x';
+// Symmetric zero-centered display, fitted to the selected time window; actual gap is never transformed.
+function gapExtentFor(rr=rows()){const peak=rr.reduce((m,d)=>Math.max(m,Math.abs(gapValue(d))),0);return Math.max(1,Math.ceil(peak*1.06));}
 const shownValuations=m=>m.filter(t=>state.visible[t.key]);
 const $=id=>document.getElementById(id), last=DATA.length-1;
 const f=v=>v.toFixed(2), start=()=>DATA.length-state.n, rows=()=>DATA.slice(start());
@@ -129,7 +137,7 @@ function makeCharts(){
  const g=$('chartGrid');g.classList.add('overlay');
  g.innerHTML=`<article class="panel chart-card"><div class="chart-title">估值與價格走勢</div><div class="chart-readout" id="chartReadout" aria-live="polite"></div><div class="basisnote" id="chartBasis"></div><div id="dynamicQuantiles"></div><div class="chart" data-chart="main" id="chart-main"></div><div id="dynamicOverlay"></div><div class="chart-note" id="dynamicChartNote"></div></article>`;
  const el=$('chart-main'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('role','img');svg.setAttribute('aria-label','標普500估值、SPY股價及相對估值差距比較圖');el.append(svg);bindChart(svg);
+ svg.setAttribute('role','img');svg.setAttribute('aria-label','標普500估值、SPY對數與線性股價及絕對估值差距比較圖');el.append(svg);bindChart(svg);
  if(typeof ResizeObserver!=='undefined'){chartObserver=new ResizeObserver(()=>updateCharts(metrics()));chartObserver.observe(el);}
 }
 function bindChart(svg){let active=false;function move(e){const rect=svg.getBoundingClientRect(),w=Number(svg.dataset.width),l=Number(svg.dataset.left),r=Number(svg.dataset.right);if(!w||!rect.width||!rect.height)return;let px;try{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=svg.getScreenCTM();if(matrix)px=p.matrixTransform(matrix.inverse()).x;}catch(_){}if(!Number.isFinite(px)){const rotated=$('chartShell').classList.contains('chart-expanded')&&matchMedia('(orientation:portrait)').matches;px=rotated?(e.clientY-rect.top)/rect.height*w:(e.clientX-rect.left)/rect.width*w;}const frac=Math.max(0,Math.min(1,(px-l)/(r-l)));select(start()+Math.round(frac*(state.n-1)));}
@@ -138,47 +146,53 @@ function tickStep(span){const p=10**Math.floor(Math.log10(span/4));const r=span/
 function drawChart(el,ms){
  const svg=el.querySelector('svg');if(!svg)return;
  const W=Math.max(260,Math.round(el.clientWidth)),H=Math.max($('chartShell').classList.contains('chart-expanded')?100:200,Math.round(el.clientHeight));
- const hasVal=ms.length>0,hasSpy=state.visible.spy,hasRatio=state.visible.ratio,overlay=ms.length>1;
- const L=hasVal?(W<400?39:47):12,R=W-(hasSpy?53:12),T=24,B=H-33;
+ const hasVal=ms.length>0,hasLog=state.visible.spy,hasLinear=state.visible.spyLinear,hasGap=state.visible.gap,overlay=ms.length>1;
+ const axisCount=Number(hasLog)+Number(hasLinear),axisWidth=W<400?45:54;const L=hasVal?(W<400?39:47):12,R=W-(axisCount?axisCount*axisWidth:12),T=24,B=H-33;
  const rr=rows(),cur=state.i-start(),clipid='clip-main';
  const x=i=>L+i/Math.max(1,state.n-1)*(R-L);
- const ratioExtent=ratioExtentFor(rr),mid=(T+B)/2,ry=v=>mid-v/ratioExtent*(B-T)/2;
+ const gapExtent=gapExtentFor(rr),mid=(T+B)/2,gy=v=>mid-v/gapExtent*(B-T)/2;
  let y=null,lo,hi,step;
  if(hasVal){const vals=ms.flatMap(m=>[...m.a,...m.q]),mn=Math.min(...vals),mx=Math.max(...vals);step=tickStep(Math.max(mx-mn,2));lo=Math.max(0,Math.floor((mn-.12*(mx-mn))/step)*step);hi=Math.ceil((mx+.12*(mx-mn))/step)*step;if(hi<=lo)hi=lo+step;y=v=>B-(v-lo)/(hi-lo)*(B-T);}
- let py=null,pl,ph;
- if(hasSpy){const pp=rr.map(d=>d.spy).filter(v=>Number.isFinite(v)&&v>0);if(pp.length){const lmin=Math.log10(Math.min(...pp)),lmax=Math.log10(Math.max(...pp)),pad=Math.max((lmax-lmin)*.07,.015);pl=lmin-pad;ph=lmax+pad;py=v=>B-(Math.log10(v)-pl)/(ph-pl)*(B-T);}}
+ const pp=rr.map(d=>d.spy).filter(v=>Number.isFinite(v)&&v>0),priceAxes=[];
+ if(pp.length&&hasLog){const lmin=Math.log10(Math.min(...pp)),lmax=Math.log10(Math.max(...pp)),pad=Math.max((lmax-lmin)*.07,.015),pl=lmin-pad,ph=lmax+pad,py=v=>B-(Math.log10(v)-pl)/(ph-pl)*(B-T);let ticks=[];for(let k=Math.floor(pl);k<=Math.ceil(ph);k++)for(const v of [1,1.25,1.5,2,2.5,3,4,5,6,8]){const t=v*10**k;if(Math.log10(t)>=pl&&Math.log10(t)<=ph)ticks.push(t)}priceAxes.push({key:'spy',color:'var(--spy)',label:'對數',y:py,ticks});}
+ if(pp.length&&hasLinear){const mn=Math.min(...pp),mx=Math.max(...pp),pad=Math.max((mx-mn)*.07,1),st=tickStep(Math.max(mx-mn+2*pad,2)),lo=Math.max(0,Math.floor((mn-pad)/st)*st),hi=Math.max(lo+st,Math.ceil((mx+pad)/st)*st),py=v=>B-(v-lo)/(hi-lo)*(B-T);const ticks=[];for(let t=lo;t<=hi+1e-6;t+=st)ticks.push(t);priceAxes.push({key:'spyLinear',color:'var(--spy-linear)',label:'線性',y:py,ticks});}
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);Object.assign(svg.dataset,{width:W,left:L,right:R});
  let out=`<defs><clipPath id="${clipid}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
  if(ms.length===1){const m=ms[0];out+=`<rect x="${L}" y="${T}" width="${R-L}" height="${Math.max(0,y(m.q[2])-T)}" fill="var(--red)" opacity=".05"/><rect x="${L}" y="${y(m.q[0])}" width="${R-L}" height="${Math.max(0,B-y(m.q[0]))}" fill="var(--green)" opacity=".06"/>`;}
- if(start()<23&&(hasVal||hasRatio)){out+=`<rect x="${L}" y="${T}" width="${Math.max(0,x(Math.min(22.5-start(),state.n-1))-L)}" height="${B-T}" fill="var(--muted)" opacity=".13"/>`;}
+ if(start()<23&&(hasVal||hasGap)){out+=`<rect x="${L}" y="${T}" width="${Math.max(0,x(Math.min(22.5-start(),state.n-1))-L)}" height="${B-T}" fill="var(--muted)" opacity=".13"/>`;}
  if(hasVal){for(let v=lo;v<=hi+1e-6;v+=step){const yy=y(v);out+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/><text x="${L-7}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Number(v.toFixed(1))}x</text>`;}}
  const labelIdx=[0,Math.round((state.n-1)*.25),Math.round((state.n-1)*.5),Math.round((state.n-1)*.75),state.n-1];
  for(let j=0;j<labelIdx.length;j++){const i=labelIdx[j];let label=rr[i].date;if(state.n===DATA.length&&W<450)label=label.slice(0,4);out+=`<text x="${x(i)}" y="${B+20}" text-anchor="${j===0?'start':j===labelIdx.length-1?'end':'middle'}" font-size="${W<400?10:11}" fill="var(--muted)">${label}</text>`;}
- if(hasRatio){out+=`<g data-ratio-zero="true"><line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="var(--ratio)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".65"/><text x="${L+4}" y="${mid-5}" font-size="10" fill="var(--ratio)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">比值 0%</text></g>`;}
+ if(hasGap){out+=`<g data-gap-zero="true"><line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="var(--gap)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".65"/><text x="${L+4}" y="${mid-5}" font-size="10" fill="var(--gap)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">差距 0x</text></g>`;}
  for(const m of ms){m.q.forEach((q,i)=>{const c=overlay?m.color:['var(--green)','var(--muted)','var(--red)'][i];out+=`<line x1="${L}" x2="${R}" y1="${y(q)}" y2="${y(q)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="${overlay?['3 5','8 5','12 5'][i]:'6 5'}" opacity="${overlay?.62:.85}"/>`;});out+=`<g clip-path="url(#${clipid})" data-series-line="${m.key}"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${y(d[m.key]).toFixed(2)}`).join(' ')}" fill="none" stroke="${m.color}" stroke-width="${overlay?2:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;for(let i=0;i<rr.length;i++){if(['annual','monthly','partial'].includes(rr[i].quality))out+=`<circle cx="${x(i)}" cy="${y(rr[i][m.key])}" r="${state.n>120?1.5:2}" fill="${m.color}"/>`;}out+='</g>';}
- if(py){
-  let path='',started=false;rr.forEach((d,i)=>{if(d.spy>0){path+=(started?' L':' M')+x(i).toFixed(2)+' '+py(d.spy).toFixed(2);started=true}else started=false});
-  out+=`<g clip-path="url(#${clipid})" data-series-line="spy"><path d="${path}" fill="none" stroke="var(--spy)" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/></g><line x1="${R}" x2="${R}" y1="${T}" y2="${B}" stroke="var(--spy)" opacity=".5"/>`;
-  let ticks=[];for(let k=Math.floor(pl);k<=Math.ceil(ph);k++){for(const v of [1,1.25,1.5,2,2.5,3,4,5,6,8]){const t=v*10**k;if(Math.log10(t)>=pl&&Math.log10(t)<=ph)ticks.push(t)}}ticks.sort((a,b)=>a-b);let prev=Infinity;
-  for(const t of ticks){const yy=py(t);if(prev-yy<27)continue;prev=yy;out+=`<line x1="${R}" x2="${R+4}" y1="${yy}" y2="${yy}" stroke="var(--spy)"/><text x="${R+7}" y="${yy+4}" font-size="10" fill="var(--spy)">$${Number(t.toPrecision(4))}</text>`}
+
+ for(const [i,axis] of priceAxes.entries()){
+  let path='',started=false;
+  rr.forEach((d,j)=>{if(d.spy>0&&Number.isFinite(d.spy)){path+=(started?' L':' M')+x(j).toFixed(2)+' '+axis.y(d.spy).toFixed(2);started=true}else started=false});
+  const ax=R+i*axisWidth;
+  out+=`<g clip-path="url(#${clipid})" data-series-line="${axis.key}"><path d="${path}" fill="none" stroke="${axis.color}" stroke-width="1.8" stroke-linejoin="round" opacity=".93"/></g><g data-price-axis="${axis.key}"><line x1="${ax}" x2="${ax}" y1="${T}" y2="${B}" stroke="${axis.color}" opacity=".5"/><text x="${ax+4}" y="${T-8}" font-size="10" font-weight="600" fill="${axis.color}">${axis.label}</text>`;
+  let prev=Infinity;
+  for(const t of [...axis.ticks].sort((a,b)=>a-b)){const yy=axis.y(t);if(prev-yy<24)continue;prev=yy;out+=`<line x1="${ax}" x2="${ax+3}" y1="${yy}" y2="${yy}" stroke="${axis.color}"/><text x="${ax+5}" y="${yy+3}" font-size="${W<400?9:10}" fill="${axis.color}">$${Number(t.toPrecision(4))}</text>`}
+  out+='</g>';
  }
- if(hasRatio){out+=`<g clip-path="url(#${clipid})" data-series-line="ratio"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${ry(ratioValue(d)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--ratio)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>`;}
- if(!hasVal&&!hasSpy&&!hasRatio){out+=`<text x="${(L+R)/2}" y="${mid}" text-anchor="middle" fill="var(--muted)" font-size="13">請點選上方圖例顯示曲線</text>`;svg.innerHTML=out;return;}
+
+ if(hasGap){out+=`<g clip-path="url(#${clipid})" data-series-line="gap"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${gy(gapValue(d)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--gap)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>`;}
+ if(!hasVal&&!hasLog&&!hasLinear&&!hasGap){out+=`<text x="${(L+R)/2}" y="${mid}" text-anchor="middle" fill="var(--muted)" font-size="13">請點選上方圖例顯示曲線</text>`;svg.innerHTML=out;return;}
  out+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".8"/>`;
  const circle=(xx,yy,color,r=4.8)=>`<circle cx="${xx}" cy="${yy}" r="${r}" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/>`;
  for(const m of ms)out+=circle(x(cur),y(m.v),m.color);
- if(py&&rr[cur].spy>0)out+=circle(x(cur),py(rr[cur].spy),'var(--spy)',4);
- if(hasRatio)out+=circle(x(cur),ry(ratioValue(rr[cur])),'var(--ratio)',4);
+ if(rr[cur].spy>0)for(const axis of priceAxes)out+=circle(x(cur),axis.y(rr[cur].spy),axis.color,4);
+ if(hasGap)out+=circle(x(cur),gy(gapValue(rr[cur])),'var(--gap)',4);
  // Existing historical bottoms are only hollow dots, never extra crosshair lines.
- for(let i=0;i<rr.length;i++){const d=rr[i];if(!BOTTOMS[d.date])continue;const xx=x(i);out+=`<g data-bottom="${d.date}" pointer-events="none"><title>${d.date} ${BOTTOMS[d.date]}（事後確認月線底部）</title>`;for(const m of ms){const yy=y(d[m.key]);out+=`<circle cx="${xx}" cy="${yy}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;}if(py&&d.spy>0)out+=`<circle cx="${xx}" cy="${py(d.spy)}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;if(hasRatio)out+=`<circle cx="${xx}" cy="${ry(ratioValue(d))}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;out+="</g>";}
+ for(let i=0;i<rr.length;i++){const d=rr[i];if(!BOTTOMS[d.date])continue;const xx=x(i);out+=`<g data-bottom="${d.date}" pointer-events="none"><title>${d.date} ${BOTTOMS[d.date]}（事後確認月線底部）</title>`;for(const m of ms){const yy=y(d[m.key]);out+=`<circle cx="${xx}" cy="${yy}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;}if(d.spy>0)for(const axis of priceAxes)out+=`<circle cx="${xx}" cy="${axis.y(d.spy)}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;if(hasGap)out+=`<circle cx="${xx}" cy="${gy(gapValue(d))}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;out+="</g>";}
  svg.innerHTML=out;
 }
 function updateCharts(m){
  const ms=shownValuations(m),readout=$('chartReadout'),el=$('chart-main'),d=DATA[state.i],b=basisRows();
  if(!el||!readout)return;
  let info=`<span class="readout-date">${d.date} · 所選月份</span>`+ms.map(t=>`<span class="readout-value" style="color:${t.color}">${t.short} ${f(t.v)}x · <span class="readout-rank ${cat(t.p)}">${f(t.p)}%</span></span>`).join('');
- if(state.visible.spy)info+=`<span class="price-readout">SPY ${d.spy>0?'$'+f(d.spy):'無資料'}${d.quality==='partial'?'（月內）':''}</span>`;
- if(state.visible.ratio)info+=`<span class="ratio-readout">比值 ${ratioText(ratioValue(d))}</span>`;
+ if(state.visible.spy||state.visible.spyLinear){const label=state.visible.spy&&state.visible.spyLinear?'SPY（兩種坐標）':state.visible.spy?'SPY 對數':'SPY 線性';const cls=state.visible.spy?'price-readout':'price-linear-readout';info+=`<span class="${cls}">${label} ${d.spy>0?'$'+f(d.spy):'無資料'}${d.quality==='partial'?'（月內）':''}</span>`;}
+ if(state.visible.gap)info+=`<span class="gap-readout">絕對差距 ${gapText(gapValue(d))}</span>`;
  if(BOTTOMS[d.date])info+=`<span style="color:var(--green);font-weight:700">${BOTTOMS[d.date]} · 歷史大底</span>`;
  readout.innerHTML=info;
  $('basisLabel').textContent=state.rolling?'各年期向所選月份之前回溯':'各年期固定至最新月份';
@@ -188,8 +202,8 @@ function updateCharts(m){
  const notes=[];
  if(ms.length===1)notes.push('虛線：綠色 30% · 灰色 50% · 紅色 70%');
  if(ms.length===2)notes.push('P/E、P/FCF 共用左側倍數刻度');
- if(state.visible.spy)notes.push('SPY：右側美元對數刻度，不含股息再投資');
- if(state.visible.ratio)notes.push('比值：P/FCF÷P/E−1，中央為0%，依顯示期間自動對稱縮放（±'+ratioExtentFor()+'%）；切換年期時高度比例可能改變，實際數值見上方');
+ if(state.visible.spy||state.visible.spyLinear)notes.push('SPY：'+(state.visible.spy&&state.visible.spyLinear?'右側紫色對數、青色線性刻度':state.visible.spy?'右側美元對數刻度':'右側美元線性刻度')+'，不含股息再投資');
+ if(state.visible.gap)notes.push('絕對差距：P/FCF−P/E，中央為0x，自動對稱縮放（±'+gapExtentFor()+'x）；切換年期時高度比例可能改變，實際倍數見上方');
  if(Object.values(state.visible).some(Boolean))notes.push('<span style="color:var(--green)">綠色空心圓：歷史月線大底（事後確認）</span>');
  $('dynamicChartNote').innerHTML=notes.join(' · ');
  drawChart(el,ms);
@@ -231,7 +245,7 @@ $('rollingToggle').addEventListener('change',changePercentileBasis);$('rankRolli
 function toggleChartSeries(key){if(!Object.prototype.hasOwnProperty.call(state.visible,key))return;state.visible[key]=!state.visible[key];syncSeriesLegend();updateCharts(metrics());}
 $('chartSeries').addEventListener('click',e=>{const b=e.target.closest('button[data-series]');if(b)toggleChartSeries(b.dataset.series);});
 $('slider').addEventListener('input',e=>select(Number(e.target.value)));$('jump').addEventListener('change',e=>select(Number(e.target.value)));$('prev').addEventListener('click',()=>select(state.i-1));$('next').addEventListener('click',()=>select(state.i+1));$('latest').addEventListener('click',()=>select(last));
-$('export').addEventListener('click',()=>{const rr=rows(),aa=rr.map(r=>r.pe),bb=rr.map(r=>r.fcf);const csv='\ufeff'+['月份,市盈率P/E,自由現金流倍數P/FCF,P/E百分位(%),P/FCF百分位(%),倍數差距,相對估值差距(P/FCF÷P/E−1)(%),資料品質,SPY收盤價(美元),價格日期,價格來源,分位模式',...rr.map(r=>[r.date,r.pe.toFixed(5),r.fcf.toFixed(5),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.pe),r.pe)),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.fcf),r.fcf)),f(r.fcf-r.pe),f(ratioValue(r)),LABELS[r.quality],r.spy??'',r.priceDate??'',r.priceSource??'',state.rolling?'截至選月':'固定區間'].join(','))].join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`SP500_${rr[0].date}_${DATA[last].date}_估值模型.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+$('export').addEventListener('click',()=>{const rr=rows(),aa=rr.map(r=>r.pe),bb=rr.map(r=>r.fcf);const csv='\ufeff'+['月份,市盈率P/E,自由現金流倍數P/FCF,P/E百分位(%),P/FCF百分位(%),絕對估值差距(P/FCF−P/E)(倍),資料品質,SPY收盤價(美元),價格日期,價格來源,分位模式',...rr.map(r=>[r.date,r.pe.toFixed(5),r.fcf.toFixed(5),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.pe),r.pe)),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.fcf),r.fcf)),f(gapValue(r)),LABELS[r.quality],r.spy??'',r.priceDate??'',r.priceSource??'',state.rolling?'截至選月':'固定區間'].join(','))].join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`SP500_${rr[0].date}_${DATA[last].date}_估值模型.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 function theme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'淺色模式':'深色模式';$('theme').setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('sp500-theme',t);}catch(e){} }
 let initial='light';try{initial=localStorage.getItem('sp500-theme')||((matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');}catch(e){}theme(initial);$('theme').addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 renderAll();
