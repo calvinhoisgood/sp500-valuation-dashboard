@@ -106,6 +106,20 @@ html[data-theme=dark]{--gap:#f297c1;--spy-linear:#64d4d1}
 #chartShell.chart-expanded .gap-strength input{height:19px;min-width:40px}
 #chartShell.chart-expanded .compare-options .toggle-row{flex:0 0 auto}
 @media(max-width:420px){.gap-scale-controls{gap:5px}.gap-scale-choice{gap:4px}.gap-scale-title{display:none}}
+
+/* Full-history date navigator */
+.range-nav{flex:none;min-width:0;padding:3px 22px 5px;margin:2px 0 6px;border-bottom:1px solid var(--line)}
+.range-nav-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:0 -12px 7px}
+.range-nav-title{font-weight:700;color:var(--ink);font-size:12px;white-space:nowrap}.range-nav-title small{color:var(--muted);font-weight:400;font-size:10px;margin-left:3px}
+.range-date-fields{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:var(--muted)}.range-date-fields label{display:flex;align-items:center;gap:3px;white-space:nowrap}.range-date-fields select{color:var(--ink);font-size:11px;padding:3px 4px;max-width:98px;border:1px solid var(--line);background:var(--surface);border-radius:5px}
+.range-nav-count{font-size:11px;font-weight:650;white-space:nowrap}.range-reset{font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:3px 7px;white-space:nowrap}.range-reset:disabled{opacity:.45;cursor:default}
+.range-track{height:50px;position:relative;isolation:isolate;touch-action:none;cursor:grab;border:1px solid var(--line);border-radius:5px;background:var(--surface2);user-select:none;-webkit-user-select:none}.range-track:active{cursor:grabbing}.range-track svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.range-mask{position:absolute;top:0;bottom:0;background:var(--surface);opacity:.76;pointer-events:none}#rangeMaskLeft{left:0}#rangeMaskRight{right:0}
+.range-selected{position:absolute;top:0;bottom:0;border-top:1.5px solid var(--blue);border-bottom:1.5px solid var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent);pointer-events:none}
+.range-handle{position:absolute;top:-3px;bottom:-3px;width:22px;z-index:2;touch-action:none;cursor:ew-resize}.range-handle-start{transform:translateX(-100%)}.range-handle-end{transform:none}.range-handle::after{content:"";position:absolute;top:0;bottom:0;width:9px;border-radius:4px;background:var(--blue);box-shadow:0 0 0 1px var(--surface)}.range-handle-start::after{right:-4.5px}.range-handle-end::after{left:-4.5px}.range-handle::before{content:"";position:absolute;top:calc(50% - 5px);height:10px;width:1px;background:var(--surface);z-index:1}.range-handle-start::before{right:0}.range-handle-end::before{left:0}.range-handle:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.range-nav-hint{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap}
+@media(max-width:540px){.range-nav{padding:3px 18px 4px}.range-nav-head{margin:0 -9px 6px}.range-track{height:42px}.range-nav-title{font-size:11px}.range-nav-title small{font-size:9px}.range-date-fields{gap:4px}.range-date-fields select{font-size:10px;max-width:83px}.range-nav-count,.range-reset,.range-nav-hint{font-size:9px}}
+#chartShell.chart-expanded .range-nav{padding:0 18px 2px;margin:0;border-bottom:0}#chartShell.chart-expanded .range-nav-head{margin:0 -8px 3px;gap:3px 8px;flex-wrap:nowrap}#chartShell.chart-expanded .range-nav-title{font-size:10px}#chartShell.chart-expanded .range-nav-title small{display:none}#chartShell.chart-expanded .range-date-fields{font-size:10px;gap:4px;flex-wrap:nowrap}#chartShell.chart-expanded .range-date-fields select{font-size:10px;padding:1px 3px}#chartShell.chart-expanded .range-reset{font-size:10px;padding:1px 5px}#chartShell.chart-expanded .range-nav-count{font-size:10px}#chartShell.chart-expanded .range-track{height:27px}#chartShell.chart-expanded .range-nav-hint{display:none}
 </style>
 </head>
 <body>
@@ -122,11 +136,11 @@ html[data-theme=dark]{--gap:#f297c1;--spy-linear:#64d4d1}
 </section>
 <div id="chartShell"><section id="charts" class="section"><div class="chart-toolbar"><div class="chart-heading"><h2 class="section-title">歷史估值走勢</h2><button type="button" id="chartFullscreen" class="iconbtn fullscreen-btn" aria-pressed="false" aria-label="橫向全屏顯示圖表"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg><span id="chartFullscreenLabel">橫向全屏</span></button></div><div id="chartSeries" class="series-selector" role="group" aria-label="選擇顯示曲線"><button type="button" data-series="pe" style="--series-color:var(--blue)" aria-pressed="true"><i></i>P/E</button><button type="button" data-series="fcf" style="--series-color:var(--orange)" aria-pressed="true"><i></i>P/FCF</button><button type="button" data-series="spy" style="--series-color:var(--spy)" aria-pressed="true" title="SPY 股價，對數美元刻度"><i></i>SPY 對數</button><button type="button" data-series="spyLinear" style="--series-color:var(--spy-linear)" aria-pressed="false" title="SPY 股價，標準線性美元刻度"><i></i>SPY 線性</button><button type="button" data-series="gap" style="--series-color:var(--gap)" aria-pressed="true" title="絕對估值差距＝P/FCF−P/E（倍）"><i></i>P/FCF−P/E</button></div><div class="chart-period-row"><div class="seg" id="chartPeriod" role="group" aria-label="圖表比較期間"><button type="button" data-n="36">近3年</button><button type="button" data-n="60">近5年</button><button type="button" data-n="120">近10年</button><button type="button" data-n="all">全部</button></div></div></div>
 <div class="compare-options"><label class="toggle-row"><span>截至所選月份計算百分位<small id="basisLabel"></small></span><input type="checkbox" id="rollingToggle" role="switch" checked></label><div class="gap-scale-controls" id="gapScaleControls"><div class="gap-scale-choice"><span class="gap-scale-title">差距坐標</span><div class="seg gap-scale-seg" id="gapScaleMode" role="group" aria-label="絕對差距坐標"><button type="button" data-gap-scale="linear" aria-pressed="false">線性</button><button type="button" data-gap-scale="log" class="active" aria-pressed="true">帶符號對數</button></div></div><label id="gapStrengthControl" class="gap-strength" title="調節值越小，越突出零附近的小幅變化；預設2"><span>調節值 <output id="gapStrengthValue" for="gapStrength">2.0</output></span><input type="range" id="gapStrength" min="0.5" max="10" step="0.5" value="2" aria-label="對數差距調節值，越小越突出零附近變化"></label></div></div><div class="chart-grid" id="chartGrid"></div>
-<div class="legend-axes">操作提示：拖動上方月份滑桿，或直接按住圖中曲線區域左右滑動，圖表上方的月份、估值及百分位將同步更新，圖內不顯示浮動提示。開啟分位隨選月更新時，30／50／70 百分位按截至選月的歷史樣本重算；關閉則採完整顯示期間。SPY 對數與線性版本使用相同未調整美元收盤價，不含股息再投資。點按五個彩色圖例可獨立顯示或隱藏曲線；兩個 SPY 版本同時開啟時各使用右側同色刻度。絕對估值差距＝P/FCF−P/E（倍），圖中正中央為差距的 0x，正值向上、負值向下，不增設差距縱軸刻度。差距曲線可切換線性及帶符號對數顯示，依所選年期自動對稱縮放；對數調節值越小，零附近變動越明顯。預設調節值為2，僅改變顯示比例，不改變實際倍數、百分位或歷史大底資料。切換年期或坐標時以實際倍數為準。</div>
+<div class="legend-axes">操作提示：主圖下方的自由日期範圍可拖動兩端縮放、中段平移，或直接選擇起迄月份（最少2個月）；曲線、排名、分位值、資料構成及匯出範圍會同步重算。拖動上方月份滑桿或主圖可查看區間內月份，圖內不顯示浮動提示。開啟截至所選月份計算百分位時，自訂區間僅採自訂起點至選月的樣本，標準年期按選月向前回溯；關閉則採完整顯示區間。SPY 對數與線性版本使用相同未調整美元收盤價，不含股息再投資。點按五個彩色圖例可獨立顯示或隱藏曲線；兩個 SPY 版本同時開啟時各使用右側同色刻度。絕對估值差距＝P/FCF−P/E（倍），圖中正中央為差距的 0x，正值向上、負值向下，不增設差距縱軸刻度。差距曲線可切換線性及帶符號對數顯示，依所選年期自動對稱縮放；對數調節值越小，零附近變動越明顯。預設調節值為2，僅改變顯示比例，不改變實際倍數、百分位或歷史大底資料。切換年期或坐標時以實際倍數為準。</div>
 </section></div>
 <div class="after-grid"><section id="rankings" class="panel section"><div class="row"><h2 class="section-title">不同年期的所選月份估值排名</h2><span class="caption" id="rankDate"></span></div><label class="toggle-row ranking-mode"><span>截至所選月份計算百分位<small id="rankModeLabel"></small></span><input type="checkbox" id="rankRollingToggle" role="switch" checked aria-label="截至所選月份計算百分位"></label><div id="rankingTable"></div><p class="source-note" id="rankingBasis"></p></section>
 <section class="panel"><h2 class="section-title">百分位如何閱讀</h2><table class="rank-table"><thead><tr><th>歷史百分位</th><th>相對估值區域</th></tr></thead><tbody><tr><td class="low">0–30%</td><td>歷史偏低</td></tr><tr><td class="middle">30–70%</td><td>歷史中間</td></tr><tr><td class="high">70–100%</td><td>歷史偏高</td></tr></tbody></table><p class="source-note">百分位 20% 代表所選估值高於或等於該期間約 20% 的月度樣本；並不代表價格一定低於內在價值。</p><div class="row"><button type="button" class="btn primary" id="export">匯出所選區間 CSV</button><span class="caption" id="exportCount"></span></div></section></div>
-<section id="method" class="panel section" style="margin-top:16px"><h2 class="section-title">資料來源與計算方法</h2><p class="source-note"><strong>資料口徑。</strong>歷史估值沿用月度重建模型，2026-12-11 重新核對財務基準及價格。2026-11 及 2026-12 自由現金流倍數依最新公開市銷率和自由現金流利潤率修正為 33.94x 及 33.47x。12 月估值為月內快照，SPY 價格為12月10日收盤，兩者並非同日或完整月底數據。市盈率採排除虧損企業口徑，自由現金流倍數由市銷率除以自由現金流利潤率推算，兩者的企業涵蓋範圍未必完全相同。</p><p class="source-note"><strong>資料品質。</strong>1998-01 至 1999-11 的 23 個月份屬假設回推；2000–2025 年非年度基準的大部分月份屬財務分母插值（全序列合計 286 個月）；另有 27 個年度基準、11 個 2026 年月度基準及 1 個 12 月初快照。圖中圓點標出年度／月度財務基準，淺灰區標示早期假設回推期間。自由現金流未額外扣除股權薪酬。</p><p class="source-note"><strong>百分位。</strong>使用所選區間內不高於所選月份倍數的樣本數，除以區間樣本總數；第 30、50、70 百分位使用排序後線性插值分位數。網頁以 CSV 的原始精度計算，顯示至小數點後兩位，故可能與先前使用四捨五入數字的圖表有極小差異。分位預設截至選月（依所選年期回溯，歷史不足則使用可用樣本），可關閉改為完整顯示區間。歷史估值插值使用後期財務基準，即使採截至選月分位也不能直接作無前視偏差回測。</p><p class="source-note"><strong>SPY 價格。</strong>1998-01 至1999-11採 Digrin 未調整月收盤價；1999-12起採 Alpha Vantage 未調整月收盤價，未計股息再投資。右側價格使用真實對數刻度，左側估值倍數維持線性。兩條曲線相交並不表示兩個數值相等。</p><p class="source-note"><strong>2026-12-11 資料核查。</strong>39 筆財務基準與 LENSE 公開表格逐項核對（其中2筆P/FCF已修正）；286筆插值可用真實月收盤價及相鄰年度基準重算；23筆早期估值回推尚未有同口徑實測數據。此為來源及算式核對，非完整成分股財報審計。</p><p class="source-note"><strong>本區間資料構成：</strong><span id="qualityCounts" class="data-count"></span></p><div class="source-list"><a href="https://lense-analytics.com/fundamentals/sp500-pe-ratio" target="_blank" rel="noopener noreferrer">市盈率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-ps-ratio" target="_blank" rel="noopener noreferrer">市銷率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-fcf-margin" target="_blank" rel="noopener noreferrer">自由現金流利潤率來源</a><a href="https://www.digrin.com/stocks/detail/SPY/price" target="_blank" rel="noopener noreferrer">早期 SPY 收盤價來源</a><a href="https://www.alphavantage.co/" target="_blank" rel="noopener noreferrer">月收盤價來源</a></div><p class="source-note">本頁所有圖表與計算均可離線使用；來源連結僅供查閱。歷史相對估值不等於合理價，也不保證投資回報。</p></section>
+<section id="method" class="panel section" style="margin-top:16px"><h2 class="section-title">資料來源與計算方法</h2><p class="source-note"><strong>資料口徑。</strong>歷史估值沿用月度重建模型，2026-12-11 重新核對財務基準及價格。2026-11 及 2026-12 自由現金流倍數依最新公開市銷率和自由現金流利潤率修正為 33.94x 及 33.47x。12 月估值為月內快照，SPY 價格為12月10日收盤，兩者並非同日或完整月底數據。市盈率採排除虧損企業口徑，自由現金流倍數由市銷率除以自由現金流利潤率推算，兩者的企業涵蓋範圍未必完全相同。</p><p class="source-note"><strong>資料品質。</strong>1998-01 至 1999-11 的 23 個月份屬假設回推；2000–2025 年非年度基準的大部分月份屬財務分母插值（全序列合計 286 個月）；另有 27 個年度基準、11 個 2026 年月度基準及 1 個 12 月初快照。圖中圓點標出年度／月度財務基準，淺灰區標示早期假設回推期間。自由現金流未額外扣除股權薪酬。</p><p class="source-note"><strong>百分位。</strong>使用所選區間內不高於所選月份倍數的樣本數，除以區間樣本總數；第 30、50、70 百分位使用排序後線性插值分位數。網頁以 CSV 的原始精度計算，顯示至小數點後兩位，故可能與先前使用四捨五入數字的圖表有極小差異。分位預設截至選月：標準年期以所選月向前回溯，自訂區間僅由自訂起月計算至所選月；歷史不足則使用可用樣本。關閉後主圖及自訂區間排名使用完整顯示區間，標準年期排名則截至顯示區間末月回溯各自年期。歷史估值插值使用後期財務基準，即使採截至選月分位也不能直接作無前視偏差回測。</p><p class="source-note"><strong>SPY 價格。</strong>1998-01 至1999-11採 Digrin 未調整月收盤價；1999-12起採 Alpha Vantage 未調整月收盤價，未計股息再投資。右側價格使用真實對數刻度，左側估值倍數維持線性。兩條曲線相交並不表示兩個數值相等。</p><p class="source-note"><strong>2026-12-11 資料核查。</strong>39 筆財務基準與 LENSE 公開表格逐項核對（其中2筆P/FCF已修正）；286筆插值可用真實月收盤價及相鄰年度基準重算；23筆早期估值回推尚未有同口徑實測數據。此為來源及算式核對，非完整成分股財報審計。</p><p class="source-note"><strong>本區間資料構成：</strong><span id="qualityCounts" class="data-count"></span></p><div class="source-list"><a href="https://lense-analytics.com/fundamentals/sp500-pe-ratio" target="_blank" rel="noopener noreferrer">市盈率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-ps-ratio" target="_blank" rel="noopener noreferrer">市銷率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-fcf-margin" target="_blank" rel="noopener noreferrer">自由現金流利潤率來源</a><a href="https://www.digrin.com/stocks/detail/SPY/price" target="_blank" rel="noopener noreferrer">早期 SPY 收盤價來源</a><a href="https://www.alphavantage.co/" target="_blank" rel="noopener noreferrer">月收盤價來源</a></div><p class="source-note">本頁所有圖表與計算均可離線使用；來源連結僅供查閱。歷史相對估值不等於合理價，也不保證投資回報。</p></section>
 <div class="footer">標普500歷史估值研究 · 月度重建模型 · 非即時行情</div>
 </main>
 <script>
@@ -135,7 +149,7 @@ const DATA=[{"date":"1998-01","pe":18.52808,"fcf":27.27769,"quality":"backcast",
 const META=[{key:'pe',name:'市盈率 P/E',short:'P/E',color:'var(--blue)'},{key:'fcf',name:'自由現金流倍數 P/FCF',short:'P/FCF',color:'var(--orange)'}];
 const LABELS={backcast:'低可信度假設回推',interpolated:'財務分母插值估算',annual:'年度財務基準（P/FCF 推算）',monthly:'月度財務基準（P/FCF 推算）',partial:'12 月初財務快照（非月底）'};
 const BOTTOMS={'2002-09':'科網泡沫','2009-02':'金融危機','2018-12':'加息調整','2020-03':'疫情衝擊','2022-09':'通脹加息'};
-const state={n:DATA.length,i:DATA.length-1,visible:{pe:true,fcf:true,spy:true,spyLinear:false,gap:true},rolling:true,gapScale:'log',gapK:2};
+const state={lo:0,hi:DATA.length-1,preset:'all',get n(){return this.hi-this.lo+1;},i:DATA.length-1,visible:{pe:true,fcf:true,spy:true,spyLinear:false,gap:true},rolling:true,gapScale:'log',gapK:2};
 const gapValue=d=>d.fcf-d.pe;
 const gapText=v=>(v>0?'+':'')+f(v)+'x';
 // Actual gap stays unchanged. Apply a symmetric signed logarithm only to the plotted coordinate.
@@ -146,15 +160,18 @@ function setGapScale(mode){if(!['linear','log'].includes(mode)||state.gapScale==
 function setGapK(value){const k=Number(value);if(!Number.isFinite(k))return;state.gapK=Math.max(.5,Math.min(10,Math.round(k*2)/2));syncGapControls();updateCharts(metrics());}
 const shownValuations=m=>m.filter(t=>state.visible[t.key]);
 const $=id=>document.getElementById(id), last=DATA.length-1;
-const f=v=>v.toFixed(2), start=()=>DATA.length-state.n, rows=()=>DATA.slice(start());
+const f=v=>v.toFixed(2), start=()=>state.lo, end=()=>state.hi, rows=()=>DATA.slice(start(),end()+1);
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 const rank=(a,v)=>100*a.filter(x=>x<=v).length/a.length;
 function quantile(a,p){const sorted=[...a].sort((x,y)=>x-y),i=(sorted.length-1)*p,k=Math.floor(i);return sorted[k]+(sorted[Math.min(k+1,sorted.length-1)]-sorted[k])*(i-k);}
 const cat=p=>p<=30?'low':p>=70?'high':'middle';const catName=p=>p<=30?'歷史偏低':p>=70?'歷史偏高':'歷史中間';
 const fmtMonth=d=>d.slice(0,4)+' 年 '+Number(d.slice(5))+' 月';
-const basisRows=(i=state.i,n=state.n)=>state.rolling?DATA.slice(Math.max(0,i-n+1),i+1):DATA.slice(-n);
-function metrics(){const b=basisRows();return META.map(m=>{const a=rows().map(r=>r[m.key]),v=DATA[state.i][m.key],h=b.map(r=>r[m.key]);return {...m,a,v,p:rank(h,v),latest:DATA[last][m.key],latestRank:rank(a,DATA[last][m.key]),q:[.3,.5,.7].map(p=>quantile(h,p))};});}
-function controls(){const s=start();$('rangeLabel').textContent=`${DATA[s].date} 至 ${DATA[last].date} · ${state.n} 個月`;document.querySelectorAll('#period button, #chartPeriod button').forEach(b=>{b.classList.toggle('active',(b.dataset.n==='all'?DATA.length:+b.dataset.n)===state.n);b.setAttribute('aria-pressed',(b.dataset.n==='all'?DATA.length:+b.dataset.n)===state.n)});syncSeriesLegend();$('slider').min=s;$('slider').max=last;$('sliderStart').textContent=DATA[s].date;$('jump').innerHTML=rows().map((d,i)=>`<option value="${i+s}">${d.date}</option>`).join('');$('exportCount').textContent=`${state.n} 個月 · 含分位排名`;}
-function renderSelection(){const d=DATA[state.i],m=metrics();$('monthLabel').textContent=fmtMonth(d.date);$('qualityLabel').textContent=LABELS[d.quality];$('slider').value=state.i;$('slider').setAttribute('aria-valuetext',d.date);$('jump').value=state.i;$('prev').disabled=state.i===start();$('next').disabled=state.i===last;$('latest').disabled=state.i===last;$('spread').textContent=f(d.fcf-d.pe)+'x';$('metrics').innerHTML=m.map(t=>`<article class="metric"><div class="metric-head"><span class="metric-label"><i class="series-dot" style="background:${t.color}"></i>${t.name}</span></div><div class="metric-value" style="color:${t.color}">${f(t.v)}<span>x</span></div><div class="rank-label">所選月份百分位</div><div class="rank-row"><span class="rank-value ${cat(t.p)}">${f(t.p)}%</span><span class="rank-tag ${cat(t.p)}">${catName(t.p)}</span></div><div class="rankbar" role="img" aria-label="百分位 ${f(t.p)}%"><i></i><i></i><i></i><span class="pointer" style="left:${t.p}%"></span></div><div class="ticks"><span>0%</span><span>30%</span><span>70%</span><span>100%</span></div><div class="caption">高於或等於 ${f(t.p)}% 的樣本</div><div class="latestline"><span>最新 <b>${f(t.latest)}x</b></span><span>最新百分位 <b>${f(t.latestRank)}%</b></span></div></article>`).join('');updateCharts(m);rankingTable();}
+// Preset lookbacks retain their original as-of-month definition. Custom ranges use only their chosen dates.
+const basisRows=(i=state.i)=>{const t=clamp(i,start(),end());if(!state.rolling)return rows();return DATA.slice(state.preset==='custom'?start():Math.max(0,t-state.n+1),t+1);};
+const periodBasisRows=(n,i=state.i)=>{const t=state.rolling?clamp(i,start(),end()):end();return DATA.slice(Math.max(0,t-n+1),t+1);};
+function metrics(){const b=basisRows(),terminalBasis=basisRows(end()),terminal=DATA[end()];return META.map(m=>{const a=rows().map(r=>r[m.key]),v=DATA[state.i][m.key],h=b.map(r=>r[m.key]);return {...m,a,v,p:rank(h,v),latest:terminal[m.key],latestRank:rank(terminalBasis.map(d=>d[m.key]),terminal[m.key]),q:[.3,.5,.7].map(p=>quantile(h,p))};});}
+function controls(){const a=start(),b=end();$('rangeLabel').textContent=`${state.preset==='custom'?'自訂 · ':''}${DATA[a].date} 至 ${DATA[b].date} · ${state.n} 個月`;document.querySelectorAll('#period button, #chartPeriod button').forEach(btn=>{const active=btn.dataset.n===state.preset;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});syncSeriesLegend();$('slider').min=a;$('slider').max=b;$('sliderStart').textContent=DATA[a].date;$('sliderEnd').textContent=DATA[b].date;$('jump').innerHTML=rows().map((d,i)=>`<option value="${i+a}">${d.date}</option>`).join('');$('exportCount').textContent=`${state.n} 個月 · 含分位排名`;$('latest').textContent=b===last?'返回最新':'區間末月';syncRangeNavigator();}
+function renderSelection(){const d=DATA[state.i],m=metrics();$('monthLabel').textContent=fmtMonth(d.date);$('qualityLabel').textContent=LABELS[d.quality];$('slider').value=state.i;$('slider').setAttribute('aria-valuetext',d.date);$('jump').value=state.i;$('prev').disabled=state.i===start();$('next').disabled=state.i===end();$('latest').disabled=state.i===end();$('spread').textContent=f(d.fcf-d.pe)+'x';$('metrics').innerHTML=m.map(t=>`<article class="metric"><div class="metric-head"><span class="metric-label"><i class="series-dot" style="background:${t.color}"></i>${t.name}</span></div><div class="metric-value" style="color:${t.color}">${f(t.v)}<span>x</span></div><div class="rank-label">所選月份百分位</div><div class="rank-row"><span class="rank-value ${cat(t.p)}">${f(t.p)}%</span><span class="rank-tag ${cat(t.p)}">${catName(t.p)}</span></div><div class="rankbar" role="img" aria-label="百分位 ${f(t.p)}%"><i></i><i></i><i></i><span class="pointer" style="left:${t.p}%"></span></div><div class="ticks"><span>0%</span><span>30%</span><span>70%</span><span>100%</span></div><div class="caption">高於或等於 ${f(t.p)}% 的樣本</div><div class="latestline"><span>${end()===last?'最新':'區間末月'} <b>${f(t.latest)}x</b></span><span>末月百分位 <b>${f(t.latestRank)}%</b></span></div></article>`).join('');updateCharts(m);rankingTable();}
 function qstats(m){return `<div class="qstats"><div><small>30 百分位</small><b class="low">${f(m.q[0])}x</b></div><div><small>歷史中位數</small><b>${f(m.q[1])}x</b></div><div><small>70 百分位</small><b class="high">${f(m.q[2])}x</b></div></div>`;}
 function overlayTable(ms){return `<table class="rank-table"><thead><tr><th>歷史分位線</th><th style="color:var(--blue)">P/E</th><th style="color:var(--orange)">P/FCF</th></tr></thead><tbody>${['30 百分位','歷史中位數','70 百分位'].map((l,i)=>`<tr><td class="${['low','','high'][i]}">${l}</td><td>${f(ms[0].q[i])}x</td><td>${f(ms[1].q[i])}x</td></tr>`).join('')}</tbody></table>`;}
 let chartObserver=null;
@@ -162,19 +179,72 @@ function syncSeriesLegend(){document.querySelectorAll('#chartSeries button').for
 function makeCharts(){
  if(chartObserver)chartObserver.disconnect();
  const g=$('chartGrid');g.classList.add('overlay');
- g.innerHTML=`<article class="panel chart-card"><div class="chart-title">估值與價格走勢</div><div class="chart-readout" id="chartReadout" aria-live="polite"></div><div class="basisnote" id="chartBasis"></div><div id="dynamicQuantiles"></div><div class="chart" data-chart="main" id="chart-main"></div><div id="dynamicOverlay"></div><div class="chart-note" id="dynamicChartNote"></div></article>`;
+ g.innerHTML=`<article class="panel chart-card"><div class="chart-title">估值與價格走勢</div><div class="chart-readout" id="chartReadout" aria-live="polite"></div><div class="basisnote" id="chartBasis"></div><div id="dynamicQuantiles"></div><div class="chart" data-chart="main" id="chart-main"></div><div class="range-nav" id="rangeNavigator"><div class="range-nav-head"><span class="range-nav-title">自由日期範圍 <small>SPY 對數總覽</small></span><div class="range-date-fields"><label>起 <select id="rangeFrom" aria-label="開始月份"></select></label><span>–</span><label>迄 <select id="rangeTo" aria-label="結束月份"></select></label><span id="rangeNavCount" class="range-nav-count"></span><button type="button" id="rangeReset" class="range-reset" title="恢復全部歷史">重設</button></div></div><div class="range-track" id="rangeTrack" aria-label="拖動兩端調整區間，拖動中間平移"><svg id="rangeOverview" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"></svg><div class="range-mask" id="rangeMaskLeft"></div><div class="range-mask" id="rangeMaskRight"></div><div class="range-selected" id="rangeSelected"></div><div class="range-handle range-handle-start" id="rangeHandleStart" data-range-handle="start" role="slider" tabindex="0" aria-label="開始月份"></div><div class="range-handle range-handle-end" id="rangeHandleEnd" data-range-handle="end" role="slider" tabindex="0" aria-label="結束月份"></div></div><div class="range-nav-hint"><span id="rangeFullStart"></span><span>拖動兩端縮放 · 中段平移</span><span id="rangeFullEnd"></span></div></div><div id="dynamicOverlay"></div><div class="chart-note" id="dynamicChartNote"></div></article>`;
  const el=$('chart-main'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('role','img');svg.setAttribute('aria-label','標普500估值、SPY對數與線性股價及絕對估值差距比較圖');el.append(svg);bindChart(svg);
+ svg.setAttribute('role','img');svg.setAttribute('aria-label','標普500估值、SPY對數與線性股價及絕對估值差距比較圖');el.append(svg);bindChart(svg);bindRangeNavigator();
  if(typeof ResizeObserver!=='undefined'){chartObserver=new ResizeObserver(()=>updateCharts(metrics()));chartObserver.observe(el);}
+}
+
+/* Full-history navigator: resize the edges or pan the selected window. */
+function syncRangeNavigator(){
+ if(!$('rangeTrack'))return;const a=start(),b=end(),p=100*a/last,q=100*b/last;
+ $('rangeSelected').style.left=p+'%';$('rangeSelected').style.width=(q-p)+'%';
+ $('rangeMaskLeft').style.width=p+'%';$('rangeMaskRight').style.width=(100-q)+'%';
+ const l=$('rangeHandleStart'),h=$('rangeHandleEnd');l.style.left=p+'%';h.style.left=q+'%';
+ for(const [el,v,min,max] of [[l,a,0,b-1],[h,b,a+1,last]]){el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',max);el.setAttribute('aria-valuenow',v);el.setAttribute('aria-valuetext',DATA[v].date);}
+ $('rangeFrom').value=String(a);$('rangeTo').value=String(b);$('rangeNavCount').textContent=state.n+' 月';$('rangeReset').disabled=a===0&&b===last;
+}
+function overviewMarkup(){
+ const prices=DATA.map(d=>Number.isFinite(d.spy)&&d.spy>0?Math.log(d.spy):null),valid=prices.filter(v=>v!==null);if(!valid.length)return '';
+ const mn=Math.min(...valid),mx=Math.max(...valid),x=i=>i/last*1000,y=v=>54-(v-mn)/Math.max(mx-mn,.01)*48;
+ let path='',started=false;prices.forEach((v,i)=>{if(v===null){started=false;return;}path+=(started?' L':' M')+x(i).toFixed(2)+' '+y(v).toFixed(2);started=true;});
+ return '<path d="'+path+'" fill="none" stroke="var(--spy)" stroke-width="1.35" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity=".85"/>';
+}
+function rangeIndexAt(e){
+ const svg=$('rangeOverview'),rect=svg.getBoundingClientRect();let p;
+ try{const point=svg.createSVGPoint();point.x=e.clientX;point.y=e.clientY;const matrix=svg.getScreenCTM();if(matrix)p=point.matrixTransform(matrix.inverse()).x/1000;}catch(_){}
+ if(!Number.isFinite(p)){const rotated=$('chartShell').classList.contains('chart-expanded')&&matchMedia('(orientation:portrait)').matches;p=rotated?(e.clientY-rect.top)/Math.max(1,rect.height):(e.clientX-rect.left)/Math.max(1,rect.width);}
+ return p*last;
+}
+function bindRangeNavigator(){
+ const track=$('rangeTrack'),svg=$('rangeOverview');if(!track||!svg)return;
+ svg.innerHTML=overviewMarkup();const opts=DATA.map((d,i)=>'<option value="'+i+'">'+d.date+'</option>').join('');
+ $('rangeFrom').innerHTML=opts;$('rangeTo').innerHTML=opts;$('rangeFullStart').textContent=DATA[0].date;$('rangeFullEnd').textContent=DATA[last].date;syncRangeNavigator();
+ let drag=null,frame=0,pending=null;
+ const apply=()=>{frame=0;if(pending){const p=pending;pending=null;if(p.a!==start()||p.b!==end())setRange(p.a,p.b);}};
+ const schedule=(a,b)=>{pending={a,b};if(!frame)frame=requestAnimationFrame(apply);};
+ function flush(){if(frame)cancelAnimationFrame(frame);frame=0;apply();}
+ track.addEventListener('pointerdown',e=>{
+  if(drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();const raw=rangeIndexAt(e),handle=e.target.closest('[data-range-handle]');let a=start(),b=end(),kind=handle?handle.dataset.rangeHandle:'pan';
+  if(!handle&&(raw<a||raw>b)){const span=b-a;a=clamp(Math.round(raw-span/2),0,last-span);b=a+span;setRange(a,b);}
+  drag={id:e.pointerId,kind,raw,a,b};try{track.setPointerCapture(e.pointerId);}catch(_){}
+ });
+ function move(e){if(!drag||e.pointerId!==drag.id)return;const delta=Math.round(rangeIndexAt(e)-drag.raw),a=drag.a,b=drag.b;
+  if(drag.kind==='start')schedule(clamp(a+delta,0,b-1),b);else if(drag.kind==='end')schedule(a,clamp(b+delta,a+1,last));else{const span=b-a,lo=clamp(a+delta,0,last-span);schedule(lo,lo+span);}
+ }
+ track.addEventListener('pointermove',move);
+ function finish(e){if(!drag||e.pointerId!==drag.id)return;flush();drag=null;}
+ ['pointerup','pointercancel','lostpointercapture'].forEach(k=>track.addEventListener(k,finish));
+ $('rangeFrom').addEventListener('change',e=>{setRange(clamp(Number(e.target.value),0,end()-1),end());syncRangeNavigator();});
+ $('rangeTo').addEventListener('change',e=>{setRange(start(),clamp(Number(e.target.value),start()+1,last));syncRangeNavigator();});
+ $('rangeReset').addEventListener('click',resetRange);
+ for(const [id,side] of [['rangeHandleStart','start'],['rangeHandleEnd','end']]){
+  $(id).addEventListener('keydown',e=>{const steps={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,PageDown:-12,PageUp:12};let next;
+   const a=start(),b=end(),v=side==='start'?a:b,min=side==='start'?0:a+1,max=side==='start'?b-1:last;
+   if(e.key==='Home')next=min;else if(e.key==='End')next=max;else if(Object.prototype.hasOwnProperty.call(steps,e.key))next=clamp(v+steps[e.key],min,max);else return;
+   e.preventDefault();if(side==='start')setRange(next,b);else setRange(a,next);
+  });
+ }
 }
 function bindChart(svg){let active=false;function move(e){const rect=svg.getBoundingClientRect(),w=Number(svg.dataset.width),l=Number(svg.dataset.left),r=Number(svg.dataset.right);if(!w||!rect.width||!rect.height)return;let px;try{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const matrix=svg.getScreenCTM();if(matrix)px=p.matrixTransform(matrix.inverse()).x;}catch(_){}if(!Number.isFinite(px)){const rotated=$('chartShell').classList.contains('chart-expanded')&&matchMedia('(orientation:portrait)').matches;px=rotated?(e.clientY-rect.top)/rect.height*w:(e.clientX-rect.left)/rect.width*w;}const frac=Math.max(0,Math.min(1,(px-l)/(r-l)));select(start()+Math.round(frac*(state.n-1)));}
 svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;active=true;svg.setPointerCapture(e.pointerId);move(e)});svg.addEventListener('pointermove',e=>{if(active)move(e)});['pointerup','pointercancel','lostpointercapture'].forEach(k=>svg.addEventListener(k,()=>{active=false}));}
 function tickStep(span){const p=10**Math.floor(Math.log10(span/4));const r=span/4/p;return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p;}
 function drawChart(el,ms){
  const svg=el.querySelector('svg');if(!svg)return;
- const W=Math.max(260,Math.round(el.clientWidth)),H=Math.max($('chartShell').classList.contains('chart-expanded')?100:200,Math.round(el.clientHeight));
+ const W=Math.max(260,Math.round(el.clientWidth)),H=Math.max($('chartShell').classList.contains('chart-expanded')?64:200,Math.round(el.clientHeight));
  const hasVal=ms.length>0,hasLog=state.visible.spy,hasLinear=state.visible.spyLinear,hasGap=state.visible.gap,overlay=ms.length>1;
- const axisCount=Number(hasLog)+Number(hasLinear),axisWidth=W<400?45:54;const L=hasVal?(W<400?39:47):12,R=W-(axisCount?axisCount*axisWidth:12),T=24,B=H-33;
+ const axisCount=Number(hasLog)+Number(hasLinear),axisWidth=W<400?45:54;const L=hasVal?(W<400?39:47):12,R=W-(axisCount?axisCount*axisWidth:12),T=H<120?15:24,B=H-(H<120?22:33);
  const rr=rows(),cur=state.i-start(),clipid='clip-main';
  const x=i=>L+i/Math.max(1,state.n-1)*(R-L);
  const gapExtent=gapExtentFor(rr),mid=(T+B)/2,gapDisplayExtent=gapTransform(gapExtent),gy=v=>mid-gapTransform(v)/gapDisplayExtent*(B-T)/2;
@@ -188,7 +258,7 @@ function drawChart(el,ms){
  if(ms.length===1){const m=ms[0];out+=`<rect x="${L}" y="${T}" width="${R-L}" height="${Math.max(0,y(m.q[2])-T)}" fill="var(--red)" opacity=".05"/><rect x="${L}" y="${y(m.q[0])}" width="${R-L}" height="${Math.max(0,B-y(m.q[0]))}" fill="var(--green)" opacity=".06"/>`;}
  if(start()<23&&(hasVal||hasGap)){out+=`<rect x="${L}" y="${T}" width="${Math.max(0,x(Math.min(22.5-start(),state.n-1))-L)}" height="${B-T}" fill="var(--muted)" opacity=".13"/>`;}
  if(hasVal){for(let v=lo;v<=hi+1e-6;v+=step){const yy=y(v);out+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/><text x="${L-7}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Number(v.toFixed(1))}x</text>`;}}
- const labelIdx=[0,Math.round((state.n-1)*.25),Math.round((state.n-1)*.5),Math.round((state.n-1)*.75),state.n-1];
+ const labelIdx=[...new Set([0,Math.round((state.n-1)*.25),Math.round((state.n-1)*.5),Math.round((state.n-1)*.75),state.n-1])];
  for(let j=0;j<labelIdx.length;j++){const i=labelIdx[j];let label=rr[i].date;if(state.n===DATA.length&&W<450)label=label.slice(0,4);out+=`<text x="${x(i)}" y="${B+20}" text-anchor="${j===0?'start':j===labelIdx.length-1?'end':'middle'}" font-size="${W<400?10:11}" fill="var(--muted)">${label}</text>`;}
  if(hasGap){out+=`<g data-gap-zero="true"><line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="var(--gap)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".65"/><text x="${L+4}" y="${mid-5}" font-size="10" fill="var(--gap)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">差距 0x</text></g>`;}
  for(const m of ms){m.q.forEach((q,i)=>{const c=overlay?m.color:['var(--green)','var(--muted)','var(--red)'][i];out+=`<line x1="${L}" x2="${R}" y1="${y(q)}" y2="${y(q)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="${overlay?['3 5','8 5','12 5'][i]:'6 5'}" opacity="${overlay?.62:.85}"/>`;});out+=`<g clip-path="url(#${clipid})" data-series-line="${m.key}"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${y(d[m.key]).toFixed(2)}`).join(' ')}" fill="none" stroke="${m.color}" stroke-width="${overlay?2:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;for(let i=0;i<rr.length;i++){if(['annual','monthly','partial'].includes(rr[i].quality))out+=`<circle cx="${x(i)}" cy="${y(rr[i][m.key])}" r="${state.n>120?1.5:2}" fill="${m.color}"/>`;}out+='</g>';}
@@ -222,7 +292,7 @@ function updateCharts(m){
  if(state.visible.gap)info+=`<span class="gap-readout">絕對差距 ${gapText(gapValue(d))}</span>`;
  if(BOTTOMS[d.date])info+=`<span style="color:var(--green);font-weight:700">${BOTTOMS[d.date]} · 歷史大底</span>`;
  readout.innerHTML=info;
- $('basisLabel').textContent=state.rolling?'各年期向所選月份之前回溯':'各年期固定至最新月份';
+ $('basisLabel').textContent=state.rolling?(state.preset==='custom'?'自訂起點至所選月份':'各年期向所選月份之前回溯'):'使用完整顯示區間';
  $('chartBasis').textContent=ms.length?`${state.rolling?'截至選月':'固定區間'}：${b[0].date} 至 ${b[b.length-1].date}（${b.length} 個月）`:'';
  $('dynamicQuantiles').innerHTML=ms.length===1?qstats(ms[0]):ms.length===2?'<div class="legend"><span><i class="dash"></i>同色虛線：30、50、70 百分位</span></div>':'';
  $('dynamicOverlay').innerHTML=ms.length===2?overlayTable(ms):'';
@@ -235,20 +305,30 @@ function updateCharts(m){
  $('dynamicChartNote').innerHTML=notes.join(' · ');
  drawChart(el,ms);
 }
-function select(i){const v=Math.max(start(),Math.min(last,Math.round(i)));if(v===state.i)return;state.i=v;renderSelection();}
-function rankingStats(){const d=DATA[state.i];return [36,60,120,DATA.length].map((n,i)=>{const rr=basisRows(state.i,n);const counts=META.map(m=>rr.filter(x=>x[m.key]<=d[m.key]).length);return {n,label:i===3?'全部歷史':'近'+n/12+'年',count:rr.length,from:rr[0].date,to:rr[rr.length-1].date,counts,values:counts.map(c=>100*c/rr.length)};});}
+function select(i){if(!Number.isFinite(i))return;const v=clamp(Math.round(i),start(),end());if(v===state.i)return;state.i=v;renderSelection();}
+function rankingStats(){const d=DATA[state.i],configs=[{n:36,key:'36',label:'近3年'},{n:60,key:'60',label:'近5年'},{n:120,key:'120',label:'近10年'},{n:DATA.length,key:'all',label:'全部歷史'}];if(state.preset==='custom')configs.unshift({n:state.n,key:'custom',label:'自訂區間'});return configs.map(c=>{const rr=c.key==='custom'?basisRows():periodBasisRows(c.n);const counts=META.map(m=>rr.filter(x=>x[m.key]<=d[m.key]).length);return {...c,active:c.key===state.preset,count:rr.length,from:rr[0].date,to:rr[rr.length-1].date,counts,values:counts.map(v=>100*v/rr.length)};});}
 function rankingTable(){
  const d=DATA[state.i];
  $('rankDate').textContent=d.date;
  $('rankRollingToggle').checked=state.rolling;
  $('rollingToggle').checked=state.rolling;
- $('rankModeLabel').textContent=state.rolling?'各年期向所選月份之前回溯（預設）':'各年期固定在最新月份；舊月份可能低於全部樣本';
- $('rankingBasis').textContent=state.rolling?'每列從所選月份 '+d.date+' 向前取樣。排名＝不高於所選估值的樣本數 ÷ 該列樣本總數；包含所選月份，歷史不足時使用已有樣本。':'每列以最新月份 '+DATA[last].date+' 為截止點。若所選歷史估值低於固定區間的所有樣本，排名正確地顯示0%；開啟上方開關即可改為截至所選月份的比較。';
- $('rankingTable').innerHTML=`<table class="rank-table"><thead><tr><th>比較期間</th><th>P/E</th><th>P/FCF</th></tr></thead><tbody>${rankingStats().map(t=>`<tr class="${t.n===state.n?'active-row':''}"><td class="rank-ref-cell">${t.label}<div class="rank-reference"><span>${t.from}</span>–<span>${t.to}</span></div>${t.n!==DATA.length&&t.count<t.n?`<div class="caption">僅 ${t.count} 個月</div>`:''}</td>${META.map((m,i)=>{const p=t.values[i];return `<td><div class="ranksmall"><div class="mini-bar"><span style="width:${p}%;background:${m.color}"></span></div><b class="${cat(p)}">${f(p)}%</b></div><div class="rank-count" title="不高於所選估值的樣本數／樣本總數">${t.counts[i]}/${t.count}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+ $('rankModeLabel').textContent=state.rolling?'截至所選月份；自訂列不超出自訂範圍':'截至圖表區間末月；自訂列使用完整區間';
+ $('rankingBasis').textContent=state.rolling?'標準年期各列以 '+d.date+' 為截止點向前取樣；自訂列僅取自訂起點至所選月份。排名＝不高於所選估值的樣本數 ÷ 該列樣本總數。歷史不足時使用已有樣本。':'標準年期各列以圖表區間末月 '+DATA[end()].date+' 為截止點向前取樣；自訂列使用完整自訂區間。若所選估值低於全部參考樣本，排名為0%。';
+ $('rankingTable').innerHTML=`<table class="rank-table"><thead><tr><th>比較期間</th><th>P/E</th><th>P/FCF</th></tr></thead><tbody>${rankingStats().map(t=>`<tr class="${t.active?'active-row':''}"><td class="rank-ref-cell">${t.label}<div class="rank-reference"><span>${t.from}</span>–<span>${t.to}</span></div>${t.key!=='all'&&t.count<t.n?`<div class="caption">僅 ${t.count} 個月</div>`:''}</td>${META.map((m,i)=>{const p=t.values[i];return `<td><div class="ranksmall"><div class="mini-bar"><span style="width:${p}%;background:${m.color}"></span></div><b class="${cat(p)}">${f(p)}%</b></div><div class="rank-count" title="不高於所選估值的樣本數／樣本總數">${t.counts[i]}/${t.count}</div></td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
 }
 function qualityCounts(){const counts={backcast:0,interpolated:0,annual:0,monthly:0,partial:0};rows().forEach(d=>counts[d.quality]++);$('qualityCounts').textContent=`假設回推 ${counts.backcast}、插值 ${counts.interpolated}、年度基準 ${counts.annual}、月度基準 ${counts.monthly}、月初快照 ${counts.partial}。`;}
 function renderAll(){const d=DATA[last];$('yearSpan').textContent='S&P 500 / SPY · '+DATA[0].date.slice(0,4)+'–'+d.date.slice(0,4);document.title='標普500｜歷史估值儀表板 · '+DATA[0].date.slice(0,4)+'–'+d.date.slice(0,4);$('snapshotDate').textContent=fmtMonth(d.date)+(d.quality==='partial'?' · 月內快照':'');$('sampleCount').textContent=DATA.length+' 個月度時間點';$('sliderEnd').textContent=d.date;controls();makeCharts();renderSelection();qualityCounts();}
-function changePeriod(e){const b=e.target.closest('button[data-n]');if(!b||(b.dataset.n==='all'?DATA.length:Number(b.dataset.n))===state.n)return;state.n=b.dataset.n==='all'?DATA.length:Number(b.dataset.n);state.i=Math.max(start(),state.i);renderAll();}
+function setRange(a,b,preset='custom'){
+ if(!Number.isFinite(a)||!Number.isFinite(b))return false;
+ a=clamp(Math.round(a),0,last-1);b=clamp(Math.round(b),a+1,last);
+ if(a===0&&b===last)preset='all';
+ if(a===start()&&b===end()&&preset===state.preset)return false;
+ const followEnd=state.i===end();
+ state.lo=a;state.hi=b;state.preset=preset;state.i=followEnd?b:clamp(state.i,a,b);
+ controls();renderSelection();qualityCounts();return true;
+}
+function changePeriod(e){const b=e.target.closest('button[data-n]');if(!b)return;const key=b.dataset.n,n=key==='all'?DATA.length:Math.min(DATA.length,Number(key));if(!Number.isFinite(n)||n<2)return;setRange(DATA.length-n,last,key);}
+function resetRange(){setRange(0,last,'all');}
 
 /* Native fullscreen when available; a rotated viewport overlay is the fallback. */
 let chartScreenSession=null;
@@ -272,8 +352,9 @@ $('rollingToggle').addEventListener('change',changePercentileBasis);$('rankRolli
 function toggleChartSeries(key){if(!Object.prototype.hasOwnProperty.call(state.visible,key))return;state.visible[key]=!state.visible[key];syncSeriesLegend();updateCharts(metrics());}
 $('chartSeries').addEventListener('click',e=>{const b=e.target.closest('button[data-series]');if(b)toggleChartSeries(b.dataset.series);});
 $('gapScaleMode').addEventListener('click',e=>{const b=e.target.closest('button[data-gap-scale]');if(b)setGapScale(b.dataset.gapScale);});$('gapStrength').addEventListener('input',e=>setGapK(e.target.value));
-$('slider').addEventListener('input',e=>select(Number(e.target.value)));$('jump').addEventListener('change',e=>select(Number(e.target.value)));$('prev').addEventListener('click',()=>select(state.i-1));$('next').addEventListener('click',()=>select(state.i+1));$('latest').addEventListener('click',()=>select(last));
-$('export').addEventListener('click',()=>{const rr=rows(),aa=rr.map(r=>r.pe),bb=rr.map(r=>r.fcf);const csv='\ufeff'+['月份,市盈率P/E,自由現金流倍數P/FCF,P/E百分位(%),P/FCF百分位(%),絕對估值差距(P/FCF−P/E)(倍),資料品質,SPY收盤價(美元),價格日期,價格來源,分位模式',...rr.map(r=>[r.date,r.pe.toFixed(5),r.fcf.toFixed(5),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.pe),r.pe)),f(rank(basisRows(start()+rr.indexOf(r)).map(d=>d.fcf),r.fcf)),f(gapValue(r)),LABELS[r.quality],r.spy??'',r.priceDate??'',r.priceSource??'',state.rolling?'截至選月':'固定區間'].join(','))].join('\r\n');const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`SP500_${rr[0].date}_${DATA[last].date}_估值模型.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
+$('slider').addEventListener('input',e=>select(Number(e.target.value)));$('jump').addEventListener('change',e=>select(Number(e.target.value)));$('prev').addEventListener('click',()=>select(state.i-1));$('next').addEventListener('click',()=>select(state.i+1));$('latest').addEventListener('click',()=>select(end()));
+function buildCsv(){const rr=rows();return '\ufeff'+['月份,市盈率P/E,自由現金流倍數P/FCF,P/E百分位(%),P/FCF百分位(%),絕對估值差距(P/FCF−P/E)(倍),資料品質,SPY收盤價(美元),價格日期,價格來源,分位模式,分位基準起月,分位基準迄月,分位樣本數',...rr.map((r,j)=>{const b=basisRows(start()+j);return [r.date,r.pe.toFixed(5),r.fcf.toFixed(5),f(rank(b.map(d=>d.pe),r.pe)),f(rank(b.map(d=>d.fcf),r.fcf)),f(gapValue(r)),LABELS[r.quality],r.spy??'',r.priceDate??'',r.priceSource??'',state.rolling?'截至選月':'固定區間',b[0].date,b.at(-1).date,b.length].join(',');})].join('\r\n');}
+$('export').addEventListener('click',()=>{const csv=buildCsv(),u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=`SP500_${DATA[start()].date}_${DATA[end()].date}_估值模型.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);});
 function theme(t){document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'淺色模式':'深色模式';$('theme').setAttribute('aria-pressed',t==='dark');try{localStorage.setItem('sp500-theme',t);}catch(e){} }
 let initial='light';try{initial=localStorage.getItem('sp500-theme')||((matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');}catch(e){}theme(initial);$('theme').addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 renderAll();
