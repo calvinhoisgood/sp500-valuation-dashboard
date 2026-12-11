@@ -123,26 +123,37 @@ html[data-theme=dark]{--gap:#f297c1;--spy-linear:#64d4d1}
 
 .drawdown-readout{font-weight:650;color:var(--muted);white-space:nowrap}.drawdown-readout b{font-weight:750;font-variant-numeric:tabular-nums}.drawdown-negative{color:var(--red)}.drawdown-flat{color:var(--ink)}
 
-/* Historical-bottom comparison */
+/* Compact five-column bottom comparison: all primary figures visible without horizontal scrolling. */
 .bottom-comparison{margin-top:14px}
-.bottom-compare-intro{margin:6px 0 8px}
-.bottom-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-width:0;border:1px solid var(--line);border-radius:9px}
-.bottom-compare-table{width:100%;min-width:710px;border-collapse:separate;border-spacing:0;margin:0;font-size:12px;line-height:1.4;white-space:nowrap}
-.bottom-compare-table th,.bottom-compare-table td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
-.bottom-compare-table th:first-child,.bottom-compare-table td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--surface);box-shadow:1px 0 0 var(--line)}
-.bottom-compare-table th{background:var(--surface2);font-size:11px;font-weight:700}
-.bottom-compare-table th:first-child{background:var(--surface2)}
-.bottom-compare-table th small{font-size:10px;font-weight:400;color:var(--muted)}
+.bottom-compare-heading{gap:4px 8px;margin-bottom:9px}
+.bottom-compare-heading .caption{white-space:nowrap;font-size:11px}
+.bottom-table-wrap{width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.bottom-compare-table{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0;margin:0;font-size:12px;line-height:1.25;font-variant-numeric:tabular-nums}
+.bottom-compare-table th,.bottom-compare-table td{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle;min-width:0}
+.bottom-compare-table th:first-child,.bottom-compare-table td:first-child{text-align:left}
+.bottom-compare-table th{background:var(--surface2);font-size:12px;font-weight:700}
+.bottom-compare-table th small{display:block;font-size:10px;line-height:1.25;font-weight:400;color:var(--muted)}
+.bottom-compare-table .compare-pe{color:var(--blue)}.bottom-compare-table .compare-fcf{color:var(--orange)}.bottom-compare-table .compare-gap{color:var(--gap)}
 .bottom-compare-table .compare-selected td{background:var(--surface2)}
-.bottom-compare-table .compare-selected td:first-child{box-shadow:inset 3px 0 var(--blue),1px 0 0 var(--line)}
+.bottom-compare-table .compare-selected td:first-child{box-shadow:inset 3px 0 var(--blue)}
 .bottom-compare-table .compare-selected .compare-event{color:var(--blue)}
-.bottom-compare-table .compare-event,.bottom-compare-table .compare-sub{display:block;color:var(--muted);font-size:10px;font-weight:400;white-space:nowrap;margin-top:2px}
-.bottom-compare-table .compare-value{font-weight:700}
+.bottom-compare-table .compare-date,.bottom-compare-table .compare-value{font-weight:700;white-space:nowrap}
+.bottom-compare-table .compare-est{font-size:.8em;color:var(--muted);margin-left:1px}
+.bottom-compare-table .compare-event,.bottom-compare-table .compare-price{display:block;font-size:10px;line-height:1.25;margin-top:2px;white-space:nowrap}
+.bottom-compare-table .compare-event{color:var(--muted)}
+.bottom-compare-table .compare-price{color:var(--text,var(--ink));font-weight:600}
+.bottom-compare-table .compare-sub{display:flex;justify-content:flex-end;align-items:baseline;gap:2px;color:var(--muted);font-size:10px;line-height:1.25;margin-top:2px;white-space:nowrap}
 .bottom-compare-table .compare-sub b{font-weight:650}
+.bottom-compare-table .compare-sub .compare-tag{font-size:.88em;letter-spacing:-.03em;font-weight:400}
 .bottom-compare-table .compare-outside{color:var(--muted)}
 .bottom-compare-table tbody tr:last-child td{border-bottom:0}
-.bottom-scroll-hint{display:none;margin:6px 0 0}
-@media(max-width:850px){.bottom-scroll-hint{display:block}.bottom-compare-table{min-width:690px}.bottom-compare-table th,.bottom-compare-table td{padding:8px 8px}}
+.bottom-compare-basis,.bottom-compare-key{font-size:10px;line-height:1.4;margin:5px 0 0}
+.bottom-compare-details{margin-top:6px;font-size:11px;color:var(--muted)}
+.bottom-compare-details summary{cursor:pointer}
+.bottom-compare-detail-item{padding:6px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.5}
+.bottom-compare-detail-item b{color:var(--text,var(--ink))}
+@media(max-width:540px){.bottom-comparison{padding:10px 7px}.bottom-compare-heading{margin:0 3px 7px;flex-wrap:nowrap}.bottom-compare-heading .section-title{font-size:15px}.bottom-compare-heading .caption{font-size:10px}.bottom-compare-table{font-size:11px}.bottom-compare-table th,.bottom-compare-table td{padding:6px 3px}.bottom-compare-table th{font-size:10.5px}.bottom-compare-table th small{font-size:9px}.bottom-compare-table .compare-event,.bottom-compare-table .compare-price,.bottom-compare-table .compare-sub{font-size:9.5px}.bottom-compare-basis,.bottom-compare-key{font-size:9.5px;margin-top:4px}.bottom-compare-details{font-size:10px;margin-top:4px}}
+@media(max-width:365px){.bottom-comparison{padding:9px 5px}.bottom-compare-heading .section-title{font-size:14px}.bottom-compare-table{font-size:10.5px}.bottom-compare-table th,.bottom-compare-table td{padding:5px 2px}.bottom-compare-table th small,.bottom-compare-table .compare-event,.bottom-compare-table .compare-price,.bottom-compare-table .compare-sub{font-size:9px}.bottom-compare-table .compare-sub{gap:1px}.bottom-compare-table .compare-sub .compare-tag{font-size:8px}}
 </style>
 </head>
 <body>
@@ -161,7 +172,13 @@ html[data-theme=dark]{--gap:#f297c1;--spy-linear:#64d4d1}
 <div class="compare-options"><label class="toggle-row"><span>截至所選月份計算百分位<small id="basisLabel"></small></span><input type="checkbox" id="rollingToggle" role="switch" checked></label><div class="gap-scale-controls" id="gapScaleControls"><div class="gap-scale-choice"><span class="gap-scale-title">差距坐標</span><div class="seg gap-scale-seg" id="gapScaleMode" role="group" aria-label="絕對差距坐標"><button type="button" data-gap-scale="linear" aria-pressed="false">線性</button><button type="button" data-gap-scale="log" class="active" aria-pressed="true">帶符號對數</button></div></div><label id="gapStrengthControl" class="gap-strength" title="調節值越小，越突出零附近的小幅變化；預設2"><span>調節值 <output id="gapStrengthValue" for="gapStrength">2.0</output></span><input type="range" id="gapStrength" min="0.5" max="10" step="0.5" value="2" aria-label="對數差距調節值，越小越突出零附近變化"></label></div></div><div class="chart-grid" id="chartGrid"></div>
 <div class="legend-axes">操作提示：主圖下方的自由日期範圍可拖動兩端縮放、中段平移，或直接選擇起迄月份（最少2個月）；曲線、排名、分位值、資料構成及匯出範圍會同步重算。拖動上方月份滑桿或主圖可查看區間內月份，圖內不顯示浮動提示。距區間高點跌幅＝（所選月份 SPY 收盤價÷完整顯示區間最高 SPY 收盤價−1）×100%，與百分位模式無關；若區間最高點晚於所選月份，這是事後相對高點差距，並非當時已知的回撤。開啟截至所選月份計算百分位時，自訂區間僅採自訂起點至選月的樣本，標準年期按選月向前回溯；關閉則採完整顯示區間。SPY 對數與線性版本使用相同未調整美元收盤價，不含股息再投資。點按五個彩色圖例可獨立顯示或隱藏曲線；兩個 SPY 版本同時開啟時各使用右側同色刻度。絕對估值差距＝P/FCF−P/E（倍），圖中正中央為差距的 0x，正值向上、負值向下，不增設差距縱軸刻度。差距曲線可切換線性及帶符號對數顯示，依所選年期自動對稱縮放；對數調節值越小，零附近變動越明顯。預設調節值為2，僅改變顯示比例，不改變實際倍數、百分位或歷史大底資料。切換年期或坐標時以實際倍數為準。</div>
 </section></div>
-<section id="bottomComparison" class="panel section bottom-comparison" aria-labelledby="bottomComparisonTitle"><div class="row"><h2 class="section-title" id="bottomComparisonTitle">歷次大底與所選月份比較</h2><span class="caption" id="bottomCompareDate"></span></div><p class="source-note bottom-compare-intro">比較五次已確認的 SPY 月線底部與當前所選月份。所選月份以底色突出顯示；歷史大底不受圖表日期範圍限制。</p><div class="bottom-table-wrap" tabindex="0" aria-label="歷史大底比較表，可左右滑動"><table class="rank-table bottom-compare-table"><thead><tr><th scope="col">月份／事件</th><th scope="col">SPY<br><small>美元</small></th><th scope="col">P/E<br><small>倍／百分位</small></th><th scope="col">P/FCF<br><small>倍／百分位</small></th><th scope="col">絕對差距<br><small>P/FCF−P/E</small></th><th scope="col">當時回撤<br><small>截至當月歷史高點</small></th><th scope="col">距區間高點<br><small>完整圖表範圍</small></th></tr></thead><tbody id="bottomComparisonRows"></tbody></table></div><p class="source-note" id="bottomComparisonBasis"></p><p class="source-note">「當時5年」為各月份截至當時向前最多60個月的樣本排名（含當月）；「區間」沿用主圖的百分位模式，只列出圖表範圍內的月份。當時回撤不使用未來價格；區間高點則可晚於該月份。SPY 皆採未含股息的月收盤價，月內快照除外。大底屬事後辨認，財務插值仍存在前視偏差。</p><p class="caption bottom-scroll-hint">手機可向左／右滑動表格查看完整數據。</p></section>
+<section id="bottomComparison" class="panel section bottom-comparison" aria-labelledby="bottomComparisonTitle">
+<div class="row bottom-compare-heading"><h2 class="section-title" id="bottomComparisonTitle">歷次大底比較</h2><span class="caption" id="bottomCompareDate"></span></div>
+<div class="bottom-table-wrap"><table class="rank-table bottom-compare-table"><colgroup><col style="width:24%"><col style="width:21%"><col style="width:21%"><col style="width:13%"><col style="width:21%"></colgroup><thead><tr><th scope="col">月份／事件<small>SPY（美元）</small></th><th scope="col" class="compare-pe">P/E<small>倍／百分位</small></th><th scope="col" class="compare-fcf">P/FCF<small>倍／百分位</small></th><th scope="col" class="compare-gap">差距<small>倍</small></th><th scope="col">跌幅<small>當時／區間</small></th></tr></thead><tbody id="bottomComparisonRows"></tbody></table></div>
+<p class="caption bottom-compare-basis" id="bottomComparisonBasis"></p>
+<p class="caption bottom-compare-key">5年＝截至當月；區＝主圖區間。＊估算；— 範圍外。</p>
+<details class="bottom-compare-details"><summary>計算口徑與高點資料</summary><p class="source-note">「5年」採各月份向前最多60個月（含當月）；「區」沿用主圖百分位模式。當時跌幅只使用截至各當月的歷史最高月收盤價；區間跌幅使用完整主圖範圍最高價，可能包含所選月份之後的價格。SPY 不含股息再投資；月內快照並非月底數據。歷史大底屬事後辨認，插值估值存在前視偏差。</p><div id="bottomComparisonDetails"></div></details>
+</section>
 <div class="after-grid"><section id="rankings" class="panel section"><div class="row"><h2 class="section-title">不同年期的所選月份估值排名</h2><span class="caption" id="rankDate"></span></div><label class="toggle-row ranking-mode"><span>截至所選月份計算百分位<small id="rankModeLabel"></small></span><input type="checkbox" id="rankRollingToggle" role="switch" checked aria-label="截至所選月份計算百分位"></label><div id="rankingTable"></div><p class="source-note" id="rankingBasis"></p></section>
 <section class="panel"><h2 class="section-title">百分位如何閱讀</h2><table class="rank-table"><thead><tr><th>歷史百分位</th><th>相對估值區域</th></tr></thead><tbody><tr><td class="low">0–30%</td><td>歷史偏低</td></tr><tr><td class="middle">30–70%</td><td>歷史中間</td></tr><tr><td class="high">70–100%</td><td>歷史偏高</td></tr></tbody></table><p class="source-note">百分位 20% 代表所選估值高於或等於該期間約 20% 的月度樣本；並不代表價格一定低於內在價值。</p><div class="row"><button type="button" class="btn primary" id="export">匯出所選區間 CSV</button><span class="caption" id="exportCount"></span></div></section></div>
 <section id="method" class="panel section" style="margin-top:16px"><h2 class="section-title">資料來源與計算方法</h2><p class="source-note"><strong>資料口徑。</strong>歷史估值沿用月度重建模型，2026-12-11 重新核對財務基準及價格。2026-11 及 2026-12 自由現金流倍數依最新公開市銷率和自由現金流利潤率修正為 33.94x 及 33.47x。12 月估值為月內快照，SPY 價格為12月10日收盤，兩者並非同日或完整月底數據。市盈率採排除虧損企業口徑，自由現金流倍數由市銷率除以自由現金流利潤率推算，兩者的企業涵蓋範圍未必完全相同。</p><p class="source-note"><strong>資料品質。</strong>1998-01 至 1999-11 的 23 個月份屬假設回推；2000–2025 年非年度基準的大部分月份屬財務分母插值（全序列合計 286 個月）；另有 27 個年度基準、11 個 2026 年月度基準及 1 個 12 月初快照。圖中圓點標出年度／月度財務基準，淺灰區標示早期假設回推期間。自由現金流未額外扣除股權薪酬。</p><p class="source-note"><strong>百分位。</strong>使用所選區間內不高於所選月份倍數的樣本數，除以區間樣本總數；第 30、50、70 百分位使用排序後線性插值分位數。網頁以 CSV 的原始精度計算，顯示至小數點後兩位，故可能與先前使用四捨五入數字的圖表有極小差異。分位預設截至選月：標準年期以所選月向前回溯，自訂區間僅由自訂起月計算至所選月；歷史不足則使用可用樣本。關閉後主圖及自訂區間排名使用完整顯示區間，標準年期排名則截至顯示區間末月回溯各自年期。歷史估值插值使用後期財務基準，即使採截至選月分位也不能直接作無前視偏差回測。</p><p class="source-note"><strong>SPY 價格。</strong>1998-01 至1999-11採 Digrin 未調整月收盤價；1999-12起採 Alpha Vantage 未調整月收盤價，未計股息再投資。右側價格使用真實對數刻度，左側估值倍數維持線性。兩條曲線相交並不表示兩個數值相等。</p><p class="source-note"><strong>2026-12-11 資料核查。</strong>39 筆財務基準與 LENSE 公開表格逐項核對（其中2筆P/FCF已修正）；286筆插值可用真實月收盤價及相鄰年度基準重算；23筆早期估值回推尚未有同口徑實測數據。此為來源及算式核對，非完整成分股財報審計。</p><p class="source-note"><strong>本區間資料構成：</strong><span id="qualityCounts" class="data-count"></span></p><div class="source-list"><a href="https://lense-analytics.com/fundamentals/sp500-pe-ratio" target="_blank" rel="noopener noreferrer">市盈率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-ps-ratio" target="_blank" rel="noopener noreferrer">市銷率來源</a><a href="https://lense-analytics.com/fundamentals/sp500-fcf-margin" target="_blank" rel="noopener noreferrer">自由現金流利潤率來源</a><a href="https://www.digrin.com/stocks/detail/SPY/price" target="_blank" rel="noopener noreferrer">早期 SPY 收盤價來源</a><a href="https://www.alphavantage.co/" target="_blank" rel="noopener noreferrer">月收盤價來源</a></div><p class="source-note">本頁所有圖表與計算均可離線使用；來源連結僅供查閱。歷史相對估值不等於合理價，也不保證投資回報。</p></section>
@@ -355,13 +372,22 @@ function bottomComparisonStats(){
 }
 function bottomComparisonTable(){
  const tbody=$('bottomComparisonRows');if(!tbody)return;
- $('bottomCompareDate').textContent=DATA[state.i].date+' · 所選月份';
- $('bottomComparisonBasis').textContent='主圖範圍：'+DATA[start()].date+' 至 '+DATA[end()].date+'（'+state.n+' 個月）；主圖百分位：'+(state.rolling?'截至各所選月份':'固定完整區間')+'。範圍外歷史事件的區間統計以 — 表示。';
- const valCell=(t,key,j)=>'<td><span class="compare-value" style="color:'+META[j].color+'">'+f(t[key])+'x</span><span class="compare-sub" title="'+t.lookbackFrom+' 至 '+t.date+'；'+t.lookbackCount+'個月">當時5年 <b class="'+cat(t.rank5[j])+'">'+f(t.rank5[j])+'%</b>'+(t.lookbackCount<60?'（'+t.lookbackCount+'月）':'')+'</span><span class="compare-sub"'+(t.chartRank?' title="'+t.chartFrom+' 至 '+t.chartTo+'；'+t.chartCount+'個月"':'')+'>區間 '+(t.chartRank?'<b class="'+cat(t.chartRank[j])+'">'+f(t.chartRank[j])+'%</b>':'—')+'</span></td>';
- const ddCell=t=>t?'<td><b class="'+(t.pct<0?'drawdown-negative':'drawdown-flat')+'">'+f(t.pct)+'%</b><span class="compare-sub">'+t.peakDate+' · $'+f(t.peak)+(t.peakQuality==='partial'?'（月內）':'')+'</span></td>':'<td class="compare-outside">—</td>';
- tbody.innerHTML=bottomComparisonStats().map(t=>'<tr class="'+(t.selected?'compare-selected':'')+'" data-compare-date="'+t.date+'"'+(t.selected?' data-compare-selected="true"':'')+'><td><b>'+t.date+'</b><span class="compare-event">'+(t.selected?'所選月份'+(t.event?' · '+t.event:''):t.event)+'</span><span class="compare-sub" title="'+(LABELS[t.quality]||t.quality)+'">'+({interpolated:'插值估算',backcast:'回推估算',annual:'年度基準',monthly:'月度基準',partial:'月內快照'}[t.quality]||t.quality)+(t.inRange?'':' · 範圍外')+'</span></td><td><span class="compare-value">'+(Number.isFinite(t.spy)&&t.spy>0?'$'+f(t.spy):'—')+'</span></td>'+valCell(t,'pe',0)+valCell(t,'fcf',1)+'<td><span class="compare-value" style="color:var(--gap)">'+gapText(t.gap)+'</span></td>'+ddCell(t.historicalDD)+ddCell(t.rangeDD)+'</tr>').join('');
+ $('bottomCompareDate').textContent='所選 '+DATA[state.i].date;
+ $('bottomComparisonBasis').textContent=DATA[start()].date+' – '+DATA[end()].date+' · '+state.n+'月 · '+(state.rolling?'截至選月':'固定區間');
+ const list=bottomComparisonStats();
+ const qualityNames={interpolated:'插值估算',backcast:'回推估算',annual:'年度基準',monthly:'月度基準',partial:'月內快照'};
+ const sub=(tag,value,cls='',title='')=>'<span class="compare-sub"'+(title?' title="'+title+'"':'')+'><span class="compare-tag">'+tag+'</span><b class="'+cls+'">'+value+'</b></span>';
+ const valCell=(t,key,j)=>'<td><span class="compare-value" style="color:'+META[j].color+'">'+f(t[key])+'x</span>'+sub('5年',f(t.rank5[j])+'%',cat(t.rank5[j]),t.lookbackFrom+' 至 '+t.date+'；'+t.lookbackCount+'個月')+sub('區',t.chartRank?f(t.chartRank[j])+'%':'—',t.chartRank?cat(t.chartRank[j]):'compare-outside',t.chartRank?t.chartFrom+' 至 '+t.chartTo+'；'+t.chartCount+'個月':'範圍外')+'</td>';
+ const dd=(tag,t)=>sub(tag,t?f(t.pct)+'%':'—',t?(t.pct<0?'drawdown-negative':'drawdown-flat'):'compare-outside',t?t.peakDate+' · $'+f(t.peak)+(t.peakQuality==='partial'?'（月內）':''):'範圍外');
+ tbody.innerHTML=list.map(t=>{
+  const estimated=t.quality==='interpolated'||t.quality==='backcast',quality=qualityNames[t.quality]||t.quality;
+  const label=t.selected?'所選'+(t.quality==='partial'?'・月內':t.event?'・'+t.event:''):t.event;
+  return '<tr class="'+(t.selected?'compare-selected':'')+'" data-compare-date="'+t.date+'"'+(t.selected?' data-compare-selected="true"':'')+'><td><span class="compare-date" title="'+quality+'">'+t.date+(estimated?'<span class="compare-est">＊</span>':'')+'</span><span class="compare-event">'+label+'</span><span class="compare-price">'+(Number.isFinite(t.spy)&&t.spy>0?'$'+f(t.spy):'—')+'</span></td>'+valCell(t,'pe',0)+valCell(t,'fcf',1)+'<td><span class="compare-value" style="color:var(--gap)">'+(t.gap>0?'+':'')+f(t.gap)+'</span></td><td>'+dd('當',t.historicalDD)+dd('區',t.rangeDD)+'</td></tr>';
+ }).join('');
+ const peak=t=>t?t.peakDate+' · $'+f(t.peak)+(t.peakQuality==='partial'?'（月內）':''):'—';
+ $('bottomComparisonDetails').innerHTML=list.map(t=>'<div class="bottom-compare-detail-item"><b>'+t.date+' · '+(t.selected?'所選月份':t.event)+'</b>｜'+(qualityNames[t.quality]||t.quality)+'<div>5年樣本：'+t.lookbackFrom+'–'+t.date+'（'+t.lookbackCount+'月）</div><div>區間樣本：'+(t.chartRank?t.chartFrom+'–'+t.chartTo+'（'+t.chartCount+'月）':'—')+'</div><div>當時高點 '+peak(t.historicalDD)+'；區間高點 '+peak(t.rangeDD)+'</div></div>').join('');
 }
-
+ 
 function rankingStats(){const d=DATA[state.i],configs=[{n:36,key:'36',label:'近3年'},{n:60,key:'60',label:'近5年'},{n:120,key:'120',label:'近10年'},{n:DATA.length,key:'all',label:'全部歷史'}];if(state.preset==='custom')configs.unshift({n:state.n,key:'custom',label:'自訂區間'});return configs.map(c=>{const rr=c.key==='custom'?basisRows():periodBasisRows(c.n);const counts=META.map(m=>rr.filter(x=>x[m.key]<=d[m.key]).length);return {...c,active:c.key===state.preset,count:rr.length,from:rr[0].date,to:rr[rr.length-1].date,counts,values:counts.map(v=>100*v/rr.length)};});}
 function rankingTable(){
  const d=DATA[state.i];
