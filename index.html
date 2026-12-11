@@ -89,7 +89,7 @@ html[data-theme=dark]{--ratio:#f297c1}
 </section>
 <div id="chartShell"><section id="charts" class="section"><div class="chart-toolbar"><div class="chart-heading"><h2 class="section-title">歷史估值走勢</h2><button type="button" id="chartFullscreen" class="iconbtn fullscreen-btn" aria-pressed="false" aria-label="橫向全屏顯示圖表"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5"/></svg><span id="chartFullscreenLabel">橫向全屏</span></button></div><div id="chartSeries" class="series-selector" role="group" aria-label="選擇顯示曲線"><button type="button" data-series="pe" style="--series-color:var(--blue)" aria-pressed="true"><i></i>P/E</button><button type="button" data-series="fcf" style="--series-color:var(--orange)" aria-pressed="true"><i></i>P/FCF</button><button type="button" data-series="spy" style="--series-color:var(--spy)" aria-pressed="true" title="SPY 股價，右側對數美元刻度"><i></i>SPY</button><button type="button" data-series="ratio" style="--series-color:var(--ratio)" aria-pressed="true" title="相對估值差距＝(P/FCF÷P/E−1)×100%"><i></i>P/FCF÷P/E−1</button></div><div class="chart-period-row"><div class="seg" id="chartPeriod" role="group" aria-label="圖表比較期間"><button type="button" data-n="36">近3年</button><button type="button" data-n="60">近5年</button><button type="button" data-n="120">近10年</button><button type="button" data-n="all">全部</button></div></div></div>
 <div class="compare-options"><label class="toggle-row"><span>分位隨選月更新<small id="basisLabel"></small></span><input type="checkbox" id="rollingToggle" role="switch" checked></label></div><div class="chart-grid" id="chartGrid"></div>
-<div class="legend-axes">操作提示：拖動上方月份滑桿，或直接按住圖中曲線區域左右滑動，圖表上方的月份、估值及百分位將同步更新，圖內不顯示浮動提示。開啟分位隨選月更新時，30／50／70 百分位按截至選月的歷史樣本重算；關閉則採完整顯示期間。SPY 使用右側美元對數軸，股價不含股息再投資。點按四個彩色圖例可獨立顯示或隱藏曲線；相對估值差距＝(P/FCF÷P/E−1)×100%，圖中正中央為該線的 0%，正值向上、負值向下，不使用額外縱軸刻度。</div>
+<div class="legend-axes">操作提示：拖動上方月份滑桿，或直接按住圖中曲線區域左右滑動，圖表上方的月份、估值及百分位將同步更新，圖內不顯示浮動提示。開啟分位隨選月更新時，30／50／70 百分位按截至選月的歷史樣本重算；關閉則採完整顯示期間。SPY 使用右側美元對數軸，股價不含股息再投資。點按四個彩色圖例可獨立顯示或隱藏曲線；相對估值差距＝(P/FCF÷P/E−1)×100%，圖中正中央為該線的 0%，正值向上、負值向下，不使用額外縱軸刻度。比值曲線依所選年期自動對稱放大，切換年期時縮放比例可能不同，以實際比值為準。</div>
 </section></div>
 <div class="after-grid"><section id="rankings" class="panel section"><div class="row"><h2 class="section-title">不同年期的所選月份估值排名</h2><span class="caption" id="rankDate"></span></div><div id="rankingTable"></div><p class="source-note" id="rankingBasis"></p></section>
 <section class="panel"><h2 class="section-title">百分位如何閱讀</h2><table class="rank-table"><thead><tr><th>歷史百分位</th><th>相對估值區域</th></tr></thead><tbody><tr><td class="low">0–30%</td><td>歷史偏低</td></tr><tr><td class="middle">30–70%</td><td>歷史中間</td></tr><tr><td class="high">70–100%</td><td>歷史偏高</td></tr></tbody></table><p class="source-note">百分位 20% 代表所選估值高於或等於該期間約 20% 的月度樣本；並不代表價格一定低於內在價值。</p><div class="row"><button type="button" class="btn primary" id="export">匯出所選區間 CSV</button><span class="caption" id="exportCount"></span></div></section></div>
@@ -105,8 +105,8 @@ const BOTTOMS={'2002-09':'科網泡沫','2009-02':'金融危機','2018-12':'加�
 const state={n:DATA.length,i:DATA.length-1,visible:{pe:true,fcf:true,spy:true,ratio:true},rolling:true};
 const ratioValue=d=>100*(d.fcf/d.pe-1);
 const ratioText=v=>(v>0?'+':'')+f(v)+'%';
-// Keep a symmetric scale shared by all time windows; only its zero line is displayed.
-const ratioExtent=Math.max(25,Math.ceil(Math.max(...DATA.map(d=>Math.abs(ratioValue(d))))*1.06/25)*25);
+// Fit the visible time window symmetrically around zero, with modest headroom. Do not normalize or modify ratio values.
+function ratioExtentFor(rr=rows()){const peak=rr.reduce((m,d)=>Math.max(m,Math.abs(ratioValue(d))),0);return Math.max(5,Math.ceil(peak*1.06/5)*5);}
 const shownValuations=m=>m.filter(t=>state.visible[t.key]);
 const $=id=>document.getElementById(id), last=DATA.length-1;
 const f=v=>v.toFixed(2), start=()=>DATA.length-state.n, rows=()=>DATA.slice(start());
@@ -140,7 +140,7 @@ function drawChart(el,ms){
  const L=hasVal?(W<400?39:47):12,R=W-(hasSpy?53:12),T=24,B=H-33;
  const rr=rows(),cur=state.i-start(),clipid='clip-main';
  const x=i=>L+i/Math.max(1,state.n-1)*(R-L);
- const mid=(T+B)/2,ry=v=>mid-v/ratioExtent*(B-T)/2;
+ const ratioExtent=ratioExtentFor(rr),mid=(T+B)/2,ry=v=>mid-v/ratioExtent*(B-T)/2;
  let y=null,lo,hi,step;
  if(hasVal){const vals=ms.flatMap(m=>[...m.a,...m.q]),mn=Math.min(...vals),mx=Math.max(...vals);step=tickStep(Math.max(mx-mn,2));lo=Math.max(0,Math.floor((mn-.12*(mx-mn))/step)*step);hi=Math.ceil((mx+.12*(mx-mn))/step)*step;if(hi<=lo)hi=lo+step;y=v=>B-(v-lo)/(hi-lo)*(B-T);}
  let py=null,pl,ph;
@@ -187,7 +187,7 @@ function updateCharts(m){
  if(ms.length===1)notes.push('虛線：綠色 30% · 灰色 50% · 紅色 70%');
  if(ms.length===2)notes.push('P/E、P/FCF 共用左側倍數刻度');
  if(state.visible.spy)notes.push('SPY：右側美元對數刻度，不含股息再投資');
- if(state.visible.ratio)notes.push('比值：P/FCF÷P/E−1，中央為0%，採對稱固定比例顯示，數值見上方');
+ if(state.visible.ratio)notes.push('比值：P/FCF÷P/E−1，中央為0%，依顯示期間自動對稱縮放（±'+ratioExtentFor()+'%）；切換年期時高度比例可能改變，實際數值見上方');
  if(Object.values(state.visible).some(Boolean))notes.push('<span style="color:var(--green)">綠色空心圓：歷史月線大底（事後確認）</span>');
  $('dynamicChartNote').innerHTML=notes.join(' · ');
  drawChart(el,ms);
