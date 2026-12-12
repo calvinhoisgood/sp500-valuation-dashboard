@@ -78,12 +78,67 @@ async function run() {
       checkRender();
     });
 
-    for (const width of [320,360,390,430,768,1280]) {
+    await page.evaluate(() => {
+      function checkWindow(lo,hi) {
+        for (const [id,a,b,selected] of [
+          ['jump',lo,hi,state.i],['rangeFrom',0,hi-1,lo],['rangeTo',lo+1,last,hi]
+        ]) {
+          const menu = $(id);
+          if (menu.value !== String(selected) || menu.options.length !== b-a+1 ||
+              [...menu.options].some((opt,j) => +opt.value !== a+j || opt.text !== DATA[a+j].date))
+            throw Error('Invalid date menu: ' + id);
+        }
+        if (buildCsv().split('\r\n').length !== hi-lo+2) throw Error('Stale export range');
+        const current = DATA[state.i];
+        for (const key of ['pe','fcf','spy']) {
+          const card = $('card-'+key);
+          const expected = key === 'spy' ? '$'+f(current.spy) : f(current[key]);
+          if (card.querySelector('.metric-value b').textContent !== expected) throw Error('Stale card');
+          const cx = Number(card.querySelector('circle').getAttribute('cx'));
+          if (Math.abs(cx - (4+132*(state.i-lo)/(hi-lo))) > 1e-6) throw Error('Stale sparkline');
+        }
+      }
+      setRange(40,100);
+      const retained = $('jump').options[10];
+      setRange(41,101);
+      checkWindow(41,101);
+      if (retained !== $('jump').options[9]) throw Error('Menu rebuilt');
+      setRange(0,1);
+      checkWindow(0,1);
+      $('rangeReset').click();
+      checkWindow(0,last);
+      $('rangeHandleStart').dispatchEvent(new KeyboardEvent('keydown',{key:'PageUp'}));
+      checkWindow(12,last);
+
+      // The final release can arrive before the pending animation frame.
+      const box = $('rangeOverview').getBoundingClientRect();
+      function pointer(id,type,i) {
+        $(id).dispatchEvent(new PointerEvent(type,{pointerId:23,bubbles:true,
+          clientX:box.left+box.width*i/last,clientY:box.top+box.height/2}));
+      }
+      pointer('rangeHandleStart','pointerdown',12);
+      pointer('rangeTrack','pointermove',18);
+      pointer('rangeTrack','pointerup',24);
+      checkWindow(24,last);
+      resetRange();
+    });
+    await page.selectOption('#rangeFrom','12');
+    await page.selectOption('#rangeTo','23');
+    await page.selectOption('#jump','15');
+    assert.equal(await page.inputValue('#slider'),'15');
+    const download = page.waitForEvent('download');
+    await page.locator('#download').click();
+    assert.equal((await download).suggestedFilename(),
+      await page.evaluate(() => 'SP500_'+DATA[12].date+'_'+DATA[23].date+'_估值模型.csv'));
+    await page.evaluate(() => resetRange());
+
+    for (const width of [320,360,390,430,768,1100,1280]) {
       await page.setViewportSize({width,height:800});
       await page.evaluate(() => {
         for (const n of [2,3,4,5,6,7,36,60,120,DATA.length]) {
           setRange(last-n+1,last);
           renderSelection();
+          if (document.documentElement.scrollWidth > innerWidth) throw Error('Horizontal overflow');
           const ticks = [...document.querySelectorAll('#chart-main [data-date-label]')];
           if (ticks.length < 2 || !DATA[start()].date.startsWith(ticks[0].textContent) ||
               !DATA[end()].date.startsWith(ticks.at(-1).textContent)) throw Error('Missing date endpoints');
@@ -93,6 +148,14 @@ async function run() {
         }
       });
     }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#theme').click();
+    await page.locator('#chartFullscreen').click();
+    await page.waitForSelector('#chartShell.chart-expanded');
+    await page.locator('#chartPeriod [data-n="36"]').click();
+    assert.equal(await page.locator('#jump option').count(),36);
+    await page.locator('#chartFullscreen').click();
+    await page.waitForSelector('#chartShell:not(.chart-expanded)');
     assert.deepEqual(errors, []);
     console.log('Dashboard checks passed');
   } finally {
