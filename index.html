@@ -206,13 +206,22 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 // Selected SPY close relative to the highest valid close in the entire visible window.
 function rangeDrawdown(i=state.i){const d=DATA[clamp(Math.round(i),start(),end())];let peak=null;for(const r of rows()){if(Number.isFinite(r.spy)&&r.spy>0&&(!peak||r.spy>peak.spy))peak=r;}if(!peak||!Number.isFinite(d.spy)||d.spy<=0)return null;return {pct:Math.min(0,100*(d.spy/peak.spy-1)),peak:peak.spy,peakDate:peak.date,peakQuality:peak.quality};}
 const rank=(a,v)=>100*a.filter(x=>x<=v).length/a.length;
-function quantile(a,p){const sorted=[...a].sort((x,y)=>x-y),i=(sorted.length-1)*p,k=Math.floor(i);return sorted[k]+(sorted[Math.min(k+1,sorted.length-1)]-sorted[k])*(i-k);}
+function quantileSorted(sorted,p){const i=(sorted.length-1)*p,k=Math.floor(i);return sorted[k]+(sorted[Math.min(k+1,sorted.length-1)]-sorted[k])*(i-k);}
 const cat=p=>p<=30?'low':p>=70?'high':'middle';const catName=p=>p<=30?'歷史偏低':p>=70?'歷史偏高':'歷史中間';
 const fmtMonth=d=>d.slice(0,4)+' 年 '+Number(d.slice(5))+' 月';
 // Preset lookbacks retain their original as-of-month definition. Custom ranges use only their chosen dates.
 const basisRows=(i=state.i)=>{const t=clamp(i,start(),end());if(!state.rolling)return rows();return DATA.slice(state.preset==='custom'?start():Math.max(0,t-state.n+1),t+1);};
 const periodBasisRows=(n,i=state.i)=>{const t=state.rolling?clamp(i,start(),end()):end();return DATA.slice(Math.max(0,t-n+1),t+1);};
-function metrics(){const b=basisRows(),terminalBasis=basisRows(end()),terminal=DATA[end()];return META.map(m=>{const a=rows().map(r=>r[m.key]),v=DATA[state.i][m.key],h=b.map(r=>r[m.key]);return {...m,a,v,p:rank(h,v),latest:terminal[m.key],latestRank:rank(terminalBasis.map(d=>d[m.key]),terminal[m.key]),q:[.3,.5,.7].map(p=>quantile(h,p))};});}
+function metrics(){
+ const visible=rows(),basis=state.rolling?basisRows():visible,terminal=DATA[end()];
+ return META.map(m=>{
+  const a=visible.map(r=>r[m.key]),v=DATA[state.i][m.key],latest=terminal[m.key];
+  const sorted=basis.map(r=>r[m.key]).sort((x,y)=>x-y);
+  // At the end month, both rolling and fixed bases span the visible window.
+  return {...m,a,v,p:rank(sorted,v),latest,latestRank:rank(a,latest),
+   q:[.3,.5,.7].map(p=>quantileSorted(sorted,p))};
+ });
+}
 function controls(){const a=start(),b=end();$('rangeLabel').textContent=`${state.preset==='custom'?'自訂 · ':''}${DATA[a].date} 至 ${DATA[b].date} · ${state.n} 個月`;document.querySelectorAll('#period button, #chartPeriod button').forEach(btn=>{const active=btn.dataset.n===state.preset;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active))});syncSeriesLegend();$('slider').min=a;$('slider').max=b;$('sliderStart').textContent=DATA[a].date;$('sliderEnd').textContent=DATA[b].date;$('jump').innerHTML=rows().map((d,i)=>`<option value="${i+a}">${d.date}</option>`).join('');$('exportCount').textContent=`${state.n} 個月 · 含分位排名`;$('latest').textContent=b===last?'返回最新':'區間末月';syncRangeNavigator();}
 function renderSelection(){const d=DATA[state.i],m=metrics();$('monthLabel').textContent=fmtMonth(d.date);$('qualityLabel').textContent=LABELS[d.quality];$('slider').value=state.i;$('slider').setAttribute('aria-valuetext',d.date);$('jump').value=state.i;$('prev').disabled=state.i===start();$('next').disabled=state.i===end();$('latest').disabled=state.i===end();$('spread').textContent=f(d.fcf-d.pe)+'x';$('metrics').innerHTML=m.map(t=>`<article class="metric"><div class="metric-head"><span class="metric-label"><i class="series-dot" style="background:${t.color}"></i>${t.name}</span></div><div class="metric-value" style="color:${t.color}">${f(t.v)}<span>x</span></div><div class="rank-label">所選月份百分位</div><div class="rank-row"><span class="rank-value ${cat(t.p)}">${f(t.p)}%</span><span class="rank-tag ${cat(t.p)}">${catName(t.p)}</span></div><div class="rankbar" role="img" aria-label="百分位 ${f(t.p)}%"><i></i><i></i><i></i><span class="pointer" style="left:${t.p}%"></span></div><div class="ticks"><span>0%</span><span>30%</span><span>70%</span><span>100%</span></div><div class="caption">高於或等於 ${f(t.p)}% 的樣本</div><div class="latestline"><span>${end()===last?'最新':'區間末月'} <b>${f(t.latest)}x</b></span><span>末月百分位 <b>${f(t.latestRank)}%</b></span></div></article>`).join('');updateCharts(m);rankingTable();bottomComparisonTable();}
 function qstats(m){return `<div class="qstats"><div><small>30 百分位</small><b class="low">${f(m.q[0])}x</b></div><div><small>歷史中位數</small><b>${f(m.q[1])}x</b></div><div><small>70 百分位</small><b class="high">${f(m.q[2])}x</b></div></div>`;}
@@ -296,15 +305,56 @@ function drawChart(el,ms){
  const pp=rr.map(d=>d.spy).filter(v=>Number.isFinite(v)&&v>0),priceAxes=[];
  if(pp.length&&hasLog){const lmin=Math.log10(Math.min(...pp)),lmax=Math.log10(Math.max(...pp)),pad=Math.max((lmax-lmin)*.07,.015),pl=lmin-pad,ph=lmax+pad,py=v=>B-(Math.log10(v)-pl)/(ph-pl)*(B-T);let ticks=[];for(let k=Math.floor(pl);k<=Math.ceil(ph);k++)for(const v of [1,1.25,1.5,2,2.5,3,4,5,6,8]){const t=v*10**k;if(Math.log10(t)>=pl&&Math.log10(t)<=ph)ticks.push(t)}priceAxes.push({key:'spy',color:'var(--spy)',label:'對數',y:py,ticks});}
  if(pp.length&&hasLinear){const mn=Math.min(...pp),mx=Math.max(...pp),pad=Math.max((mx-mn)*.07,1),st=tickStep(Math.max(mx-mn+2*pad,2)),lo=Math.max(0,Math.floor((mn-pad)/st)*st),hi=Math.max(lo+st,Math.ceil((mx+pad)/st)*st),py=v=>B-(v-lo)/(hi-lo)*(B-T);const ticks=[];for(let t=lo;t<=hi+1e-6;t+=st)ticks.push(t);priceAxes.push({key:'spyLinear',color:'var(--spy-linear)',label:'線性',y:py,ticks});}
+ // Reuse paths while the viewport, visible samples and axes are unchanged.
+ // Rolling quantiles can extend beyond the visible data and change the y-axis.
+ const plotKey=JSON.stringify([W,H,start(),end(),state.visible,state.gapScale,state.gapK,lo,hi,step]);
+ function updateSelection(){
+  let out='';
+  if(ms.length===1){const m=ms[0];svg.querySelector('[data-bands]').innerHTML=`<rect x="${L}" y="${T}" width="${R-L}" height="${Math.max(0,y(m.q[2])-T)}" fill="var(--red)" opacity=".05"/><rect x="${L}" y="${y(m.q[0])}" width="${R-L}" height="${Math.max(0,B-y(m.q[0]))}" fill="var(--green)" opacity=".06"/>`;}
+
+  for(const m of ms){
+   const lines=m.q.map((q,i)=>{
+    const c=overlay?m.color:['var(--green)','var(--muted)','var(--red)'][i];
+    return `<line x1="${L}" x2="${R}" y1="${y(q)}" y2="${y(q)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="${overlay?['3 5','8 5','12 5'][i]:'6 5'}" opacity="${overlay?.62:.85}"/>`;
+   });
+   svg.querySelector('[data-quantiles="'+m.key+'"]').innerHTML=lines.join('');
+  }
+  out+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".8"/>`;
+  const circle=(xx,yy,color,r=4.8)=>`<circle cx="${xx}" cy="${yy}" r="${r}" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/>`;
+  for(const m of ms)out+=circle(x(cur),y(m.v),m.color);
+  if(rr[cur].spy>0)for(const axis of priceAxes)out+=circle(x(cur),axis.y(rr[cur].spy),axis.color,4);
+  if(hasGap)out+=circle(x(cur),gy(gapValue(rr[cur])),'var(--gap)',4);
+  svg.querySelector('[data-cursor]').innerHTML=out;
+ }
+ if(svg.dataset.plotKey===plotKey){
+  if(hasVal||hasLog||hasLinear||hasGap)updateSelection();
+  return;
+ }
+ svg.dataset.plotKey=plotKey;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);Object.assign(svg.dataset,{width:W,left:L,right:R});
  let out=`<defs><clipPath id="${clipid}"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
- if(ms.length===1){const m=ms[0];out+=`<rect x="${L}" y="${T}" width="${R-L}" height="${Math.max(0,y(m.q[2])-T)}" fill="var(--red)" opacity=".05"/><rect x="${L}" y="${y(m.q[0])}" width="${R-L}" height="${Math.max(0,B-y(m.q[0]))}" fill="var(--green)" opacity=".06"/>`;}
+ if(ms.length===1)out+='<g data-bands></g>';
  if(start()<23&&(hasVal||hasGap)){out+=`<rect x="${L}" y="${T}" width="${Math.max(0,x(Math.min(22.5-start(),state.n-1))-L)}" height="${B-T}" fill="var(--muted)" opacity=".13"/>`;}
  if(hasVal){for(let v=lo;v<=hi+1e-6;v+=step){const yy=y(v);out+=`<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--grid)" stroke-width="1"/><text x="${L-7}" y="${yy+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Number(v.toFixed(1))}x</text>`;}}
- const labelIdx=[...new Set([0,Math.round((state.n-1)*.25),Math.round((state.n-1)*.5),Math.round((state.n-1)*.75),state.n-1])];
- for(let j=0;j<labelIdx.length;j++){const i=labelIdx[j];let label=rr[i].date;if(state.n===DATA.length&&W<450)label=label.slice(0,4);out+=`<text x="${x(i)}" y="${B+20}" text-anchor="${j===0?'start':j===labelIdx.length-1?'end':'middle'}" font-size="${W<400?10:11}" fill="var(--muted)">${label}</text>`;}
+ // Keep both endpoints. Rounded month positions can be uneven in short ranges.
+ const yearOnly=state.n===DATA.length&&W<450,fontSize=W<400?10:11;
+ const labelWidth=fontSize*(yearOnly?2.7:4.5);
+ const labelIdx=[4,2,1].map(divisions=>
+  Array.from({length:divisions+1},(_,j)=>Math.round(j*(state.n-1)/divisions))
+ ).find(indices=>indices.every((i,j)=>{
+  if(j===0)return true;
+  const required=labelWidth*(1+(j===1 ? 0.5 : 0)+(j===indices.length-1 ? 0.5 : 0));
+  return x(i)-x(indices[j-1])>=required+6;
+ }))||[0,state.n-1];
+ labelIdx.forEach((i,j)=>{
+  const label=yearOnly?rr[i].date.slice(0,4):rr[i].date;
+  const anchor=j===0?'start':j===labelIdx.length-1?'end':'middle';
+  out+=`<text data-date-label x="${x(i)}" y="${B+20}" text-anchor="${anchor}" font-size="${fontSize}" fill="var(--muted)">${label}</text>`;
+ });
  if(hasGap){out+=`<g data-gap-zero="true"><line x1="${L}" x2="${R}" y1="${mid}" y2="${mid}" stroke="var(--gap)" stroke-width="1.2" stroke-dasharray="4 4" opacity=".65"/><text x="${L+4}" y="${mid-5}" font-size="10" fill="var(--gap)" stroke="var(--surface)" stroke-width="2.5" paint-order="stroke">差距 0x</text></g>`;}
- for(const m of ms){m.q.forEach((q,i)=>{const c=overlay?m.color:['var(--green)','var(--muted)','var(--red)'][i];out+=`<line x1="${L}" x2="${R}" y1="${y(q)}" y2="${y(q)}" stroke="${c}" stroke-width="1.4" stroke-dasharray="${overlay?['3 5','8 5','12 5'][i]:'6 5'}" opacity="${overlay?.62:.85}"/>`;});out+=`<g clip-path="url(#${clipid})" data-series-line="${m.key}"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${y(d[m.key]).toFixed(2)}`).join(' ')}" fill="none" stroke="${m.color}" stroke-width="${overlay?2:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;for(let i=0;i<rr.length;i++){if(['annual','monthly','partial'].includes(rr[i].quality))out+=`<circle cx="${x(i)}" cy="${y(rr[i][m.key])}" r="${state.n>120?1.5:2}" fill="${m.color}"/>`;}out+='</g>';}
+ for(const m of ms){
+  out+='<g data-quantiles="'+m.key+'"></g>';
+  out+=`<g clip-path="url(#${clipid})" data-series-line="${m.key}"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${y(d[m.key]).toFixed(2)}`).join(' ')}" fill="none" stroke="${m.color}" stroke-width="${overlay?2:2.2}" stroke-linejoin="round" stroke-linecap="round"/>`;for(let i=0;i<rr.length;i++){if(['annual','monthly','partial'].includes(rr[i].quality))out+=`<circle cx="${x(i)}" cy="${y(rr[i][m.key])}" r="${state.n>120?1.5:2}" fill="${m.color}"/>`;}out+='</g>';}
 
  for(const [i,axis] of priceAxes.entries()){
   let path='',started=false;
@@ -318,14 +368,11 @@ function drawChart(el,ms){
 
  if(hasGap){out+=`<g clip-path="url(#${clipid})" data-series-line="gap"><polyline points="${rr.map((d,i)=>`${x(i).toFixed(2)},${gy(gapValue(d)).toFixed(2)}`).join(' ')}" fill="none" stroke="var(--gap)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>`;}
  if(!hasVal&&!hasLog&&!hasLinear&&!hasGap){out+=`<text x="${(L+R)/2}" y="${mid}" text-anchor="middle" fill="var(--muted)" font-size="13">請點選上方圖例顯示曲線</text>`;svg.innerHTML=out;return;}
- out+=`<line x1="${x(cur)}" x2="${x(cur)}" y1="${T}" y2="${B}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".8"/>`;
- const circle=(xx,yy,color,r=4.8)=>`<circle cx="${xx}" cy="${yy}" r="${r}" fill="${color}" stroke="var(--surface)" stroke-width="1.5"/>`;
- for(const m of ms)out+=circle(x(cur),y(m.v),m.color);
- if(rr[cur].spy>0)for(const axis of priceAxes)out+=circle(x(cur),axis.y(rr[cur].spy),axis.color,4);
- if(hasGap)out+=circle(x(cur),gy(gapValue(rr[cur])),'var(--gap)',4);
+ out+='<g data-cursor></g>';
  // Existing historical bottoms are only hollow dots, never extra crosshair lines.
  for(let i=0;i<rr.length;i++){const d=rr[i];if(!BOTTOMS[d.date])continue;const xx=x(i);out+=`<g data-bottom="${d.date}" pointer-events="none"><title>${d.date} ${BOTTOMS[d.date]}（事後確認月線底部）</title>`;for(const m of ms){const yy=y(d[m.key]);out+=`<circle cx="${xx}" cy="${yy}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;}if(d.spy>0)for(const axis of priceAxes)out+=`<circle cx="${xx}" cy="${axis.y(d.spy)}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;if(hasGap)out+=`<circle cx="${xx}" cy="${gy(gapValue(d))}" r="5" fill="none" stroke="var(--green)" stroke-width="2"/>`;out+="</g>";}
  svg.innerHTML=out;
+ updateSelection();
 }
 function updateCharts(m){
  const ms=shownValuations(m),readout=$('chartReadout'),el=$('chart-main'),d=DATA[state.i],b=basisRows();
@@ -374,18 +421,30 @@ function bottomComparisonTable(){
  const tbody=$('bottomComparisonRows');if(!tbody)return;
  $('bottomCompareDate').textContent='所選 '+DATA[state.i].date;
  $('bottomComparisonBasis').textContent=DATA[start()].date+' – '+DATA[end()].date+' · '+state.n+'月 · '+(state.rolling?'截至選月':'固定區間');
- const list=bottomComparisonStats();
+ // Historical rows only depend on the window and the percentile mode.
+ const basisKey=[start(),end(),state.preset,state.rolling].join('/');
+ const selectionOnly=tbody.dataset.basis===basisKey;
+ const list=selectionOnly?[comparisonStats(state.i,true)]:bottomComparisonStats();
  const qualityNames={interpolated:'插值估算',backcast:'回推估算',annual:'年度基準',monthly:'月度基準',partial:'月內快照'};
  const sub=(tag,value,cls='',title='')=>'<span class="compare-sub"'+(title?' title="'+title+'"':'')+'><span class="compare-tag">'+tag+'</span><b class="'+cls+'">'+value+'</b></span>';
  const valCell=(t,key,j)=>'<td><span class="compare-value" style="color:'+META[j].color+'">'+f(t[key])+'x</span>'+sub('5年',f(t.rank5[j])+'%',cat(t.rank5[j]),t.lookbackFrom+' 至 '+t.date+'；'+t.lookbackCount+'個月')+sub('區',t.chartRank?f(t.chartRank[j])+'%':'—',t.chartRank?cat(t.chartRank[j]):'compare-outside',t.chartRank?t.chartFrom+' 至 '+t.chartTo+'；'+t.chartCount+'個月':'範圍外')+'</td>';
  const dd=(tag,t)=>sub(tag,t?f(t.pct)+'%':'—',t?(t.pct<0?'drawdown-negative':'drawdown-flat'):'compare-outside',t?t.peakDate+' · $'+f(t.peak)+(t.peakQuality==='partial'?'（月內）':''):'範圍外');
- tbody.innerHTML=list.map(t=>{
+ const rowMarkup=list.map(t=>{
   const estimated=t.quality==='interpolated'||t.quality==='backcast',quality=qualityNames[t.quality]||t.quality;
   const label=t.selected?'所選'+(t.quality==='partial'?'・月內':t.event?'・'+t.event:''):t.event;
   return '<tr class="'+(t.selected?'compare-selected':'')+'" data-compare-date="'+t.date+'"'+(t.selected?' data-compare-selected="true"':'')+'><td><span class="compare-date" title="'+quality+'">'+t.date+(estimated?'<span class="compare-est">＊</span>':'')+'</span><span class="compare-event">'+label+'</span><span class="compare-price">'+(Number.isFinite(t.spy)&&t.spy>0?'$'+f(t.spy):'—')+'</span></td>'+valCell(t,'pe',0)+valCell(t,'fcf',1)+'<td><span class="compare-value" style="color:var(--gap)">'+(t.gap>0?'+':'')+f(t.gap)+'</span></td><td>'+dd('當',t.historicalDD)+dd('區',t.rangeDD)+'</td></tr>';
  }).join('');
  const peak=t=>t?t.peakDate+' · $'+f(t.peak)+(t.peakQuality==='partial'?'（月內）':''):'—';
- $('bottomComparisonDetails').innerHTML=list.map(t=>'<div class="bottom-compare-detail-item"><b>'+t.date+' · '+(t.selected?'所選月份':t.event)+'</b>｜'+(qualityNames[t.quality]||t.quality)+'<div>5年樣本：'+t.lookbackFrom+'–'+t.date+'（'+t.lookbackCount+'月）</div><div>區間樣本：'+(t.chartRank?t.chartFrom+'–'+t.chartTo+'（'+t.chartCount+'月）':'—')+'</div><div>當時高點 '+peak(t.historicalDD)+'；區間高點 '+peak(t.rangeDD)+'</div></div>').join('');
+ const detailMarkup=list.map(t=>'<div class="bottom-compare-detail-item"><b>'+t.date+' · '+(t.selected?'所選月份':t.event)+'</b>｜'+(qualityNames[t.quality]||t.quality)+'<div>5年樣本：'+t.lookbackFrom+'–'+t.date+'（'+t.lookbackCount+'月）</div><div>區間樣本：'+(t.chartRank?t.chartFrom+'–'+t.chartTo+'（'+t.chartCount+'月）':'—')+'</div><div>當時高點 '+peak(t.historicalDD)+'；區間高點 '+peak(t.rangeDD)+'</div></div>').join('');
+ const details=$('bottomComparisonDetails');
+ if(selectionOnly){
+  tbody.firstElementChild.outerHTML=rowMarkup;
+  details.firstElementChild.outerHTML=detailMarkup;
+ }else{
+  tbody.innerHTML=rowMarkup;
+  details.innerHTML=detailMarkup;
+  tbody.dataset.basis=basisKey;
+ }
 }
  
 function rankingStats(){const d=DATA[state.i],configs=[{n:36,key:'36',label:'近3年'},{n:60,key:'60',label:'近5年'},{n:120,key:'120',label:'近10年'},{n:DATA.length,key:'all',label:'全部歷史'}];if(state.preset==='custom')configs.unshift({n:state.n,key:'custom',label:'自訂區間'});return configs.map(c=>{const rr=c.key==='custom'?basisRows():periodBasisRows(c.n);const counts=META.map(m=>rr.filter(x=>x[m.key]<=d[m.key]).length);return {...c,active:c.key===state.preset,count:rr.length,from:rr[0].date,to:rr[rr.length-1].date,counts,values:counts.map(v=>100*v/rr.length)};});}
